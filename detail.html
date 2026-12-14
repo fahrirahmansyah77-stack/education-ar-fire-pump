@@ -1,1 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Fire Pump | Media Pembelajaran AR</title>
 
+  <script type="module"
+    src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js">
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b1220;
+      color: white;
+    }
+
+    header {
+      padding: 18px 5%;
+      background: #111c30;
+      border-bottom: 1px solid #26344d;
+    }
+
+    header a {
+      color: #7dd3fc;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: auto;
+      padding: 30px 5%;
+    }
+
+    .back {
+      display: inline-block;
+      margin-bottom: 22px;
+      padding: 11px 16px;
+      background: #26344d;
+      color: white;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 25px;
+    }
+
+    .viewer, .info {
+      background: #142137;
+      border: 1px solid #26344d;
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 480px;
+      background: #e8edf3;
+      border-radius: 12px;
+    }
+
+    .hint {
+      color: #a9bad1;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 27px;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin-top: 25px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 7px 11px;
+      background: #164e63;
+      color: #a5f3fc;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .description {
+      color: #c5d2e3;
+      line-height: 1.7;
+    }
+
+    .spec {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .spec div {
+      background: #1d2c44;
+      padding: 13px;
+      border-radius: 9px;
+    }
+
+    .spec small {
+      display: block;
+      color: #9fb1c9;
+      margin-bottom: 6px;
+    }
+
+    .spec strong {
+      font-size: 14px;
+    }
+
+    .warning {
+      margin-top: 18px;
+      color: #fcd34d;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 800px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      model-viewer {
+        height: 350px;
+      }
+
+      h1 {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <a href="index.html">AR FIRE PUMP | MEDIA PEMBELAJARAN</a>
+  </header>
+
+  <main>
+    <a class="back" href="ar.html">← Kembali ke Scanner</a>
+
+    <div class="layout">
+      <section class="viewer">
+        <model-viewer
+          id="pumpModel"
+          src=""
+          alt="Model 3D Fire Pump"
+          camera-controls
+          touch-action="pan-y"
+          auto-rotate
+          shadow-intensity="1"
+          exposure="1">
+        </model-viewer>
+
+        <p class="hint">
+          Geser model untuk memutar objek. Gunakan gerakan mencubit
+          pada layar HP atau scroll mouse untuk memperbesar dan memperkecil.
+        </p>
+      </section>
+
+      <section class="info">
+        <span class="tag">PEMBELAJARAN FIRE PUMP</span>
+
+        <h1 id="pumpName">Memuat pompa...</h1>
+
+        <p class="description" id="pumpDescription"></p>
+
+        <h2>Klasifikasi</h2>
+        <p class="description" id="pumpClassification"></p>
+
+        <h2>Informasi Teknis</h2>
+        <div class="spec">
+          <div>
+            <small>Jenis</small>
+            <strong id="pumpType">-</strong>
+          </div>
+
+          <div>
+            <small>Penggerak</small>
+            <strong id="pumpDriver">-</strong>
+          </div>
+
+          <div>
+            <small>Fungsi</small>
+            <strong id="pumpFunction">-</strong>
+          </div>
+
+          <div>
+            <small>Spesifikasi</small>
+            <strong>Perlu verifikasi</strong>
+          </div>
+        </div>
+
+        <p class="warning">
+          Catatan: Data teknis seperti kapasitas aliran, tekanan,
+          dan putaran motor perlu disesuaikan dengan datasheet
+          model pompa yang digunakan.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const pumps = [
+      {
+        name: "Diesel Engine Fire Pump",
+        model: "assets/models/1.%20Diesel%20Engine%20Fire%20Pump.glb",
+        description: "Pompa pemadam kebakaran yang menggunakan mesin diesel sebagai penggerak untuk menyediakan pasokan air pada sistem proteksi kebakaran.",
+        classification: "Fire pump dengan penggerak mesin diesel.",
+        type: "Diesel Engine Fire Pump",
+        driver: "Mesin diesel",
+        function: "Memasok air untuk sistem pemadam kebakaran."
+      },
+      {
+        name: "End Suction Fire Pump",
+        model: "assets/models/2.%20End%20Suction%20Fire%20Pump.glb",
+        description: "Pompa sentrifugal dengan aliran masuk air melalui sisi ujung pompa.",
+        classification: "Pompa sentrifugal tipe end suction.",
+        type: "End Suction",
+        driver: "Perlu verifikasi",
+        function: "Memasok air pada jaringan pemadam kebakaran."
+      },
+      {
+        name: "Horizontal Split Case Fire Pump",
+        model: "assets/models/3.%20Horizontal%20Split%20Case%20Fire%20Pump.glb",
+        description: "Pompa dengan casing terbelah secara horizontal untuk memudahkan pemeriksaan dan perawatan.",
+        classification: "Pompa sentrifugal tipe horizontal split case.",
+        type: "Horizontal Split Case",
+        driver: "Perlu verifikasi",
+        function: "Memasok air pada sistem proteksi kebakaran."
+      },
+      {
+        name: "Jockey Pump",
+        model: "assets/models/4.%20Jockey%20Pump.glb",
+        description: "Pompa kecil yang membantu menjaga tekanan pada jaringan pemadam kebakaran.",
+        classification: "Pompa penjaga tekanan (pressure maintenance pump).",
+        type: "Jockey Pump",
+        driver: "Perlu verifikasi",
+        function: "Menjaga tekanan jaringan pipa."
+      },
+      {
+        name: "Vertical Turbine Fire Pump",
+        model: "assets/models/5.%20Vertical%20Turbine%20Fire%20Pump.glb",
+        description: "Pompa vertikal yang digunakan untuk mengambil air dari sumber di bawah permukaan.",
+        classification: "Pompa sentrifugal tipe vertical turbine.",
+        type: "Vertical Turbine",
+        driver: "Perlu verifikasi",
+        function: "Mengambil dan memasok air dari sumber air."
+      }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const pumpIndex = Number(params.get("pump"));
+
+    if (
+      !Number.isInteger(pumpIndex) ||
+      pumpIndex < 0 ||
+      pumpIndex >= pumps.length
+    ) {
+      document.getElementById("pumpName").textContent =
+        "Pompa tidak ditemukan";
+
+      document.getElementById("pumpDescription").textContent =
+        "Silakan kembali ke scanner dan pindai salah satu gambar target.";
+
+      document.getElementById("pumpClassification").textContent = "-";
+      document.getElementById("pumpType").textContent = "-";
+      document.getElementById("pumpDriver").textContent = "-";
+      document.getElementById("pumpFunction").textContent = "-";
+    } else {
+      const pump = pumps[pumpIndex];
+
+      document.title = pump.name + " | AR Fire Pump";
+
+      document.getElementById("pumpName").textContent = pump.name;
+      document.getElementById("pumpDescription").textContent =
+        pump.description;
+      document.getElementById("pumpClassification").textContent =
+        pump.classification;
+      document.getElementById("pumpType").textContent = pump.type;
+      document.getElementById("pumpDriver").textContent = pump.driver;
+      document.getElementById("pumpFunction").textContent =
+        pump.function;
+
+      document.getElementById("pumpModel").src = pump.model;
+    }
+  </script>
+</body>
+</html>
