@@ -10,8 +10,8 @@
 <style>
 :root {
   --bg: #0b1220;
-  --panel: #121e30;
-  --panel2: #17263b;
+  --panel: #142238;
+  --panel2: #192b43;
   --text: #f4f7fb;
   --muted: #a9b7c9;
   --accent: #37bdf8;
@@ -23,27 +23,18 @@
 }
 
 html {
-  min-height: 100%;
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  scroll-padding-top: 85px;
 }
 
 body {
   margin: 0;
-  min-height: 100%;
+  min-height: 100vh;
   overflow-x: hidden;
   overflow-y: auto;
   background: var(--bg);
   color: var(--text);
-  font-family: Inter, system-ui, -apple-system, Segoe UI, Arial, sans-serif;
-}
-
-button, a {
-  font: inherit;
-}
-
-a {
-  -webkit-tap-highlight-color: transparent;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 /* NAVIGASI */
@@ -51,358 +42,277 @@ a {
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px clamp(16px, 4vw, 48px);
-  background: rgba(11,18,32,.96);
+  z-index: 100;
+  width: 100%;
+  padding: 14px 5%;
+  background: rgba(11,18,32,.97);
   border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(12px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
+  font-size: 17px;
   font-weight: 800;
-  letter-spacing: .3px;
-  flex-shrink: 0;
 }
 
-.brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
+.brand-icon {
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  color: #07111d;
   background: var(--accent);
-  font-size: 19px;
+  color: #07111d;
+  border-radius: 12px;
+  font-size: 22px;
 }
 
 .brand small {
   display: block;
+  margin-top: 3px;
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 500;
-  margin-top: 2px;
+  font-size: 10px;
+  font-weight: normal;
 }
 
 .nav {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 7px;
   flex-wrap: wrap;
+  gap: 8px;
 }
 
 .nav a {
   color: var(--muted);
   text-decoration: none;
   font-size: 13px;
-  padding: 9px 12px;
+  padding: 10px 13px;
   border-radius: 9px;
 }
 
 .nav a:hover {
-  color: var(--text);
+  color: white;
   background: var(--panel2);
-}
-
-.nav .nav-ar {
-  color: #07111d;
-  background: var(--accent);
-  font-weight: 800;
 }
 
 /* KONTEN UTAMA */
 
 main {
-  width: min(1120px, calc(100% - 32px));
-  margin: 0 auto;
+  width: min(1100px, 90%);
+  margin: auto;
 }
 
 .hero {
-  padding: 65px 0 45px;
+  padding: 75px 10px 55px;
   text-align: center;
 }
 
 .eyebrow {
   color: var(--accent);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: bold;
   letter-spacing: 2px;
   text-transform: uppercase;
 }
 
-h1 {
-  margin: 14px 0;
-  font-size: clamp(32px, 6vw, 58px);
-  line-height: 1.08;
-  letter-spacing: -1.8px;
+.hero h1 {
+  margin: 18px 0;
+  font-size: clamp(34px, 6vw, 58px);
+  line-height: 1.1;
 }
 
 .hero p {
+  max-width: 700px;
+  margin: auto;
   color: var(--muted);
-  max-width: 680px;
+  font-size: 16px;
   line-height: 1.8;
-  margin: 0 auto;
-  font-size: 15px;
 }
 
 .section {
-  padding: 35px 0;
-  scroll-margin-top: 85px;
+  padding: 35px 0 55px;
 }
 
-.section-head {
-  margin-bottom: 20px;
+.section-heading {
+  margin-bottom: 28px;
 }
 
-.section-head h2 {
-  margin: 0 0 8px;
-  font-size: clamp(23px, 4vw, 31px);
+.section-heading h2 {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 4vw, 32px);
 }
 
-.section-head p {
-  margin: 0;
+.section-heading p {
   color: var(--muted);
   line-height: 1.7;
-  font-size: 14px;
+  margin: 0;
 }
 
-/* KATALOG */
+/* KATALOG POMPA */
 
 .pump-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 13px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  max-width: 900px;
+  margin: auto;
 }
 
 .pump-card {
   min-width: 0;
-  text-align: left;
-  border: 1px solid var(--line);
-  border-radius: 15px;
+  overflow: hidden;
+  padding: 14px;
   background: var(--panel);
-  color: var(--text);
-  padding: 10px;
-  cursor: pointer;
-  transition: .18s;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  transition: .2s;
 }
 
-.pump-card:hover,
-.pump-card.active {
+.pump-card:hover {
   border-color: var(--accent);
-  background: var(--panel2);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
 }
 
-.pump-card img {
-  display: block;
+.pump-image {
   width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: contain;
-  background: #fff;
-  border-radius: 9px;
-}
-
-.pump-card strong {
-  display: block;
-  margin: 11px 2px 5px;
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.pump-card span {
-  display: block;
-  margin: 0 2px 3px;
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.pump-card.active span {
-  color: var(--accent);
-  font-weight: bold;
-}
-
-/* PILIHAN POMPA */
-
-.selection {
-  display: none;
-  margin-top: 18px;
-  padding: 17px;
-  border: 1px solid var(--accent);
-  border-radius: 14px;
-  background: var(--panel);
-}
-
-.selection.show {
-  display: block;
-}
-
-.selection h3 {
-  margin: 7px 0;
-  font-size: 17px;
-}
-
-.selection p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.6;
-  margin: 0;
-}
-
-/* BAGIAN AR */
-
-.ar-box {
-  display: grid;
-  grid-template-columns: 1.2fr .8fr;
-  gap: 18px;
-}
-
-.ar-card,
-.info-box {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 17px;
-  padding: 22px;
-}
-
-.ar-visual {
-  min-height: 250px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: white;
+  border-radius: 12px;
   display: flex;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
-  text-align: center;
-  padding: 25px;
-  border: 1px dashed #40546d;
-  border-radius: 12px;
-  background: #0d1726;
 }
 
-.ar-icon {
-  font-size: 48px;
-  margin-bottom: 12px;
+.pump-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8px;
 }
 
-.ar-visual h3 {
-  margin: 0 0 10px;
+.pump-card h3 {
+  margin: 16px 4px 7px;
+  font-size: 19px;
+  line-height: 1.4;
 }
 
-.ar-visual p {
-  max-width: 440px;
+.pump-card p {
+  margin: 0 4px 12px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
-  margin: 0;
 }
 
-.btn {
+.pump-number {
+  display: inline-block;
+  margin: 4px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+/* TOMBOL */
+
+.button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
+  min-height: 48px;
+  padding: 13px 22px;
   border: 0;
-  border-radius: 10px;
-  padding: 13px 18px;
-  font-weight: 800;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.btn-primary {
-  color: #06111d;
+  border-radius: 11px;
   background: var(--accent);
+  color: #07111d;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+  transition: .2s;
 }
 
-.btn-primary:hover {
-  background: #71d4ff;
+.button:hover {
+  background: #72d5ff;
+  transform: translateY(-2px);
 }
 
-.btn-secondary {
-  color: var(--text);
-  background: #26384f;
+.button-secondary {
+  background: var(--panel2);
+  color: white;
 }
 
-.ar-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 15px;
+/* BAGIAN SCANNER */
+
+.scan-section {
+  padding: 35px;
+  background: linear-gradient(135deg, #14263e, #0e1a2c);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  text-align: center;
 }
 
-.status {
+.scan-section h2 {
+  margin: 12px 0;
+  font-size: 28px;
+}
+
+.scan-section p {
+  max-width: 650px;
+  margin: 12px auto 24px;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
-  margin: 13px 2px 0;
-}
-
-.info-box h3 {
-  margin: 9px 0;
-  font-size: 19px;
-}
-
-.info-box p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.info-label {
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  line-height: 1.8;
 }
 
 /* PANDUAN */
 
 .steps {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 13px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .step {
-  padding: 20px;
+  padding: 22px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 15px;
 }
 
-.step b {
+.step-number {
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
   border-radius: 50%;
-  color: #07111d;
   background: var(--accent);
-  margin-bottom: 13px;
+  color: #07111d;
+  font-weight: bold;
 }
 
 .step h3 {
-  margin: 0 0 8px;
-  font-size: 15px;
+  margin: 16px 0 8px;
+  font-size: 17px;
 }
 
 .step p {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
 /* FOOTER */
 
 footer {
-  margin-top: 35px;
-  padding: 27px 16px;
+  margin-top: 40px;
+  padding: 30px 15px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   text-align: center;
@@ -412,38 +322,40 @@ footer {
 
 /* RESPONSIVE HP */
 
-@media (max-width: 850px) {
-  .pump-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
+@media (max-width: 650px) {
 
-@media (max-width: 620px) {
+  html {
+    scroll-padding-top: 130px;
+  }
+
   .topbar {
     position: relative;
-    align-items: flex-start;
     flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 5%;
     gap: 12px;
-    padding: 13px 16px;
   }
 
   .nav {
     width: 100%;
-    justify-content: flex-start;
     gap: 5px;
   }
 
   .nav a {
+    padding: 9px 10px;
     font-size: 12px;
-    padding: 8px 9px;
   }
 
   main {
-    width: calc(100% - 28px);
+    width: 92%;
   }
 
   .hero {
-    padding: 43px 0 27px;
+    padding: 48px 5px 35px;
+  }
+
+  .hero h1 {
+    font-size: 36px;
   }
 
   .hero p {
@@ -451,40 +363,44 @@ footer {
   }
 
   .section {
-    padding: 25px 0;
+    padding: 25px 0 40px;
   }
 
   .pump-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: 1fr;
+    gap: 22px;
+    max-width: 440px;
   }
 
   .pump-card {
-    padding: 8px;
+    padding: 13px;
   }
 
-  .pump-card strong {
-    font-size: 12px;
+  .pump-image {
+    aspect-ratio: 3 / 4;
   }
 
-  .ar-box {
-    grid-template-columns: 1fr;
+  .pump-card h3 {
+    font-size: 19px;
   }
 
-  .ar-card,
-  .info-box {
-    padding: 15px;
-  }
-
-  .ar-visual {
-    min-height: 220px;
+  .pump-card p {
+    font-size: 14px;
   }
 
   .steps {
     grid-template-columns: 1fr;
   }
 
-  .btn {
+  .scan-section {
+    padding: 26px 18px;
+  }
+
+  .scan-section h2 {
+    font-size: 24px;
+  }
+
+  .button {
     width: 100%;
   }
 }
@@ -494,27 +410,33 @@ footer {
 <body>
 
 <header class="topbar">
+
   <div class="brand">
-    <div class="brand-mark">✚</div>
+    <div class="brand-icon">✚</div>
     <div>
       AR FIRE PUMP
-      <small>Media Pembelajaran Berbasis Augmented Reality</small>
+      <small>Media Pembelajaran Augmented Reality</small>
     </div>
   </div>
 
-  <nav class="nav" aria-label="Navigasi utama">
+  <nav class="nav">
     <a href="#beranda">Beranda</a>
     <a href="#katalog">Katalog Pompa</a>
-    <a href="#ar">Mulai AR</a>
+    <a href="#scanner">Mulai AR</a>
     <a href="#panduan">Panduan</a>
   </nav>
+
 </header>
 
 <main>
 
   <!-- BERANDA -->
+
   <section class="hero" id="beranda">
-    <div class="eyebrow">Teknologi Media Pembelajaran</div>
+
+    <div class="eyebrow">
+      Teknologi Media Pembelajaran
+    </div>
 
     <h1>
       Kenali Fire Pump<br>
@@ -522,254 +444,190 @@ footer {
     </h1>
 
     <p>
-      Pelajari berbagai jenis pompa pemadam kebakaran melalui
-      gambar, informasi, dan teknologi Augmented Reality.
-      Pilih jenis pompa, kemudian pindai gambar target untuk
-      melihat model 3D secara langsung.
+      Pelajari berbagai jenis fire pump melalui gambar,
+      informasi teknis, dan visualisasi model tiga dimensi
+      menggunakan teknologi Augmented Reality.
     </p>
+
   </section>
 
   <!-- KATALOG -->
+
   <section class="section" id="katalog">
-    <div class="section-head">
+
+    <div class="section-heading">
       <h2>Katalog Fire Pump</h2>
       <p>
-        Pilih salah satu dari lima jenis fire pump untuk
-        melihat informasi dan memulai pemindaian AR.
+        Kenali lima jenis fire pump berikut.
+        Pilih dan siapkan gambar target yang sesuai
+        sebelum memulai pemindaian AR.
       </p>
     </div>
 
-    <div class="pump-grid" id="pumpGrid"></div>
+    <div class="pump-grid">
 
-    <div class="selection" id="selection">
-      <div class="info-label">Pompa yang dipilih</div>
-      <h3 id="selectedTitle"></h3>
-      <p id="selectedDescription"></p>
+      <article class="pump-card">
+        <div class="pump-image">
+          <img
+            src="assets/images/1.%20Diesel%20Engine%20Fire%20Pump.png"
+            alt="Diesel Engine Fire Pump"
+            loading="lazy">
+        </div>
+
+        <span class="pump-number">POMPA 01</span>
+        <h3>Diesel Engine Fire Pump</h3>
+        <p>
+          Pompa pemadam kebakaran yang menggunakan
+          mesin diesel sebagai penggerak.
+        </p>
+      </article>
+
+      <article class="pump-card">
+        <div class="pump-image">
+          <img
+            src="assets/images/2.%20End%20Suction%20Fire%20Pump.png"
+            alt="End Suction Fire Pump"
+            loading="lazy">
+        </div>
+
+        <span class="pump-number">POMPA 02</span>
+        <h3>End Suction Fire Pump</h3>
+        <p>
+          Pompa sentrifugal dengan aliran masuk air
+          melalui sisi ujung pompa.
+        </p>
+      </article>
+
+      <article class="pump-card">
+        <div class="pump-image">
+          <img
+            src="assets/images/3.%20Horizontal%20Split%20Case%20Fire%20Pump.png"
+            alt="Horizontal Split Case Fire Pump"
+            loading="lazy">
+        </div>
+
+        <span class="pump-number">POMPA 03</span>
+        <h3>Horizontal Split Case Fire Pump</h3>
+        <p>
+          Pompa dengan casing terbelah secara horizontal
+          untuk memudahkan pemeriksaan dan perawatan.
+        </p>
+      </article>
+
+      <article class="pump-card">
+        <div class="pump-image">
+          <img
+            src="assets/images/4.%20Jockey%20Pump.png"
+            alt="Jockey Pump"
+            loading="lazy">
+        </div>
+
+        <span class="pump-number">POMPA 04</span>
+        <h3>Jockey Pump</h3>
+        <p>
+          Pompa kecil yang membantu menjaga tekanan
+          pada jaringan pemadam kebakaran.
+        </p>
+      </article>
+
+      <article class="pump-card">
+        <div class="pump-image">
+          <img
+            src="assets/images/5.%20Vertical%20Turbine%20Fire%20Pump.png"
+            alt="Vertical Turbine Fire Pump"
+            loading="lazy">
+        </div>
+
+        <span class="pump-number">POMPA 05</span>
+        <h3>Vertical Turbine Fire Pump</h3>
+        <p>
+          Pompa vertikal yang digunakan untuk mengambil
+          air dari sumber di bawah permukaan.
+        </p>
+      </article>
+
     </div>
+
   </section>
 
-  <!-- AUGMENTED REALITY -->
-  <section class="section" id="ar">
-    <div class="section-head">
-      <h2>Augmented Reality</h2>
+  <!-- SCANNER AR -->
+
+  <section class="section" id="scanner">
+
+    <div class="scan-section">
+
+      <div class="eyebrow">Augmented Reality Scanner</div>
+
+      <h2>Mulai Pengalaman AR</h2>
+
       <p>
-        Buka scanner AR untuk mengaktifkan kamera HP dan
-        memindai gambar target fire pump.
+        Siapkan salah satu gambar target fire pump.
+        Buka scanner melalui HP, aktifkan kamera,
+        lalu arahkan kamera ke gambar target untuk
+        menampilkan model tiga dimensi dan informasi pompa.
       </p>
-    </div>
 
-    <div class="ar-box">
-
-      <div class="ar-card">
-        <div class="ar-visual">
-          <div class="ar-icon">📷</div>
-          <h3>AR Fire Pump Scanner</h3>
-          <p>
-            Scanner akan terbuka pada halaman khusus.
-            Kamera memenuhi layar agar proses pemindaian
-            dan pengamatan model 3D lebih nyaman.
-          </p>
-        </div>
-
-        <div class="ar-actions">
-          <button class="btn btn-primary" id="startButton">
-            MULAI SCAN AR
-          </button>
-        </div>
-
-        <div class="status" id="status" role="status">
-          Status: pilih pompa pada katalog, kemudian mulai pemindaian.
-        </div>
-      </div>
-
-      <aside class="info-box">
-        <div class="info-label">Informasi Pompa</div>
-        <h3 id="infoTitle">Belum ada pompa dipilih</h3>
-        <p id="infoText">
-          Pilih salah satu jenis fire pump dari katalog
-          untuk melihat informasi singkatnya.
-        </p>
-
-        <div class="info-label">Fitur Pembelajaran</div>
-        <p>
-          Pengguna dapat mengamati model 3D fire pump
-          melalui kamera HP. Informasi komponen akan
-          ditampilkan sesuai bagian model yang telah
-          diverifikasi.
-        </p>
-      </aside>
+      <a class="button" href="ar.html">
+        MULAI SCAN AR
+      </a>
 
     </div>
+
   </section>
 
   <!-- PANDUAN -->
+
   <section class="section" id="panduan">
-    <div class="section-head">
-      <h2>Cara Menggunakan</h2>
+
+    <div class="section-heading">
+      <h2>Panduan Penggunaan</h2>
       <p>
-        Ikuti tiga langkah berikut untuk mencoba media
-        pembelajaran AR Fire Pump.
+        Ikuti langkah berikut untuk menggunakan
+        media pembelajaran AR Fire Pump.
       </p>
     </div>
 
     <div class="steps">
 
       <article class="step">
-        <b>1</b>
-        <h3>Pilih Gambar Pompa</h3>
+        <div class="step-number">1</div>
+        <h3>Siapkan Gambar Target</h3>
         <p>
-          Pilih salah satu jenis fire pump pada katalog
-          dan siapkan gambar target yang sesuai.
+          Buka gambar target fire pump pada laptop
+          atau gunakan gambar yang sudah dicetak.
         </p>
       </article>
 
       <article class="step">
-        <b>2</b>
-        <h3>Aktifkan Kamera</h3>
+        <div class="step-number">2</div>
+        <h3>Aktifkan Scanner</h3>
         <p>
-          Tekan tombol Mulai Scan AR. Izinkan browser
-          mengakses kamera HP.
+          Tekan tombol Mulai Scan AR melalui HP
+          dan izinkan browser mengakses kamera.
         </p>
       </article>
 
       <article class="step">
-        <b>3</b>
-        <h3>Pindai Gambar Target</h3>
+        <div class="step-number">3</div>
+        <h3>Pindai Gambar</h3>
         <p>
-          Arahkan kamera ke gambar target. Setelah dikenali,
-          model 3D fire pump akan muncul pada layar.
+          Arahkan kamera ke gambar target.
+          Setelah dikenali, model 3D pompa
+          akan muncul pada layar.
         </p>
       </article>
 
     </div>
+
   </section>
 
 </main>
 
 <footer>
-  AR Fire Pump · Universitas Negeri Jakarta
-  <br>
-  Media Pembelajaran untuk Mengenali Jenis dan Komponen Fire Pump.
+  <strong>AR FIRE PUMP</strong><br>
+  Universitas Negeri Jakarta<br>
+  Media Pembelajaran Berbasis Augmented Reality
 </footer>
-
-<script>
-const pumps = [
-  {
-    id: "diesel",
-    name: "Diesel Engine Fire Pump",
-    image: "assets/images/1.%20Diesel%20Engine%20Fire%20Pump.png",
-    description: "Pompa pemadam kebakaran yang menggunakan mesin diesel sebagai penggerak."
-  },
-  {
-    id: "end",
-    name: "End Suction Fire Pump",
-    image: "assets/images/2.%20End%20Suction%20Fire%20Pump.png",
-    description: "Jenis pompa sentrifugal dengan aliran masuk melalui sisi ujung pompa."
-  },
-  {
-    id: "horizontal",
-    name: "Horizontal Split Case Fire Pump",
-    image: "assets/images/3.%20Horizontal%20Split%20Case%20Fire%20Pump.png",
-    description: "Pompa dengan casing terbelah secara horizontal untuk memudahkan pemeriksaan dan perawatan."
-  },
-  {
-    id: "jockey",
-    name: "Jockey Pump",
-    image: "assets/images/4.%20Jockey%20Pump.png",
-    description: "Pompa kecil untuk membantu menjaga tekanan pada jaringan sprinkler atau hydrant."
-  },
-  {
-    id: "vertical",
-    name: "Vertical Turbine Fire Pump",
-    image: "assets/images/5.%20Vertical%20Turbine%20Fire%20Pump.png",
-    description: "Pompa vertikal yang umumnya digunakan untuk mengambil air dari sumber di bawah permukaan."
-  }
-];
-
-const pumpGrid = document.getElementById("pumpGrid");
-const selection = document.getElementById("selection");
-const statusText = document.getElementById("status");
-
-let selectedPump = null;
-
-// Membuat kartu katalog
-pumps.forEach((pump) => {
-  const card = document.createElement("button");
-
-  card.type = "button";
-  card.className = "pump-card";
-  card.dataset.id = pump.id;
-
-  const img = document.createElement("img");
-  img.src = pump.image;
-  img.alt = pump.name;
-  img.loading = "lazy";
-
-  const title = document.createElement("strong");
-  title.textContent = pump.name;
-
-  const label = document.createElement("span");
-  label.textContent = "Pilih pompa";
-
-  card.appendChild(img);
-  card.appendChild(title);
-  card.appendChild(label);
-
-  card.addEventListener("click", () => {
-    selectPump(pump.id);
-  });
-
-  pumpGrid.appendChild(card);
-});
-
-// Memilih pompa
-function selectPump(id) {
-  selectedPump = pumps.find(pump => pump.id === id);
-
-  document.querySelectorAll(".pump-card").forEach(card => {
-    const active = card.dataset.id === id;
-
-    card.classList.toggle("active", active);
-
-    const label = card.querySelector("span");
-    label.textContent = active ? "✓ Dipilih" : "Pilih pompa";
-  });
-
-  document.getElementById("selectedTitle").textContent =
-    selectedPump.name;
-
-  document.getElementById("selectedDescription").textContent =
-    selectedPump.description;
-
-  document.getElementById("infoTitle").textContent =
-    selectedPump.name;
-
-  document.getElementById("infoText").textContent =
-    selectedPump.description;
-
-  selection.classList.add("show");
-
-  statusText.textContent =
-    "Status: " + selectedPump.name + " dipilih. Siap memulai AR.";
-}
-
-// Tombol menuju halaman scanner khusus
-document.getElementById("startButton").addEventListener("click", () => {
-  if (!selectedPump) {
-    statusText.textContent =
-      "Pilih salah satu jenis fire pump dari katalog terlebih dahulu.";
-
-    document.getElementById("katalog").scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-
-    return;
-  }
-
-  window.location.href = "ar.html";
-});
-</script>
 
 </body>
 </html>
