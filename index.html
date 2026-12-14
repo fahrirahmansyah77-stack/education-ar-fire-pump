@@ -107,7 +107,7 @@
   <header class="topbar">
     <div class="brand"><div class="brand-mark">✚</div><div>AR FIRE PUMP<small>Media Pembelajaran Berbasis Augmented Reality</small></div></div>
     <nav class="nav" aria-label="Navigasi utama">
-      <a href="#beranda">Beranda</a><a href="#katalog">Katalog Pompa</a><a href="#ar">Mulai AR</a><a href="#panduan">Panduan</a>
+      <a href="#beranda">Beranda</a><a href="#katalog">Katalog Pompa</a><a href="ar.html">Mulai AR</a><a href="#panduan">Panduan</a>
     </nav>
   </header>
 
@@ -296,7 +296,9 @@
       setStatus("kamera dihentikan.");
     }
 
-    startButton.addEventListener("click", startAR);
+    startButton.addEventListener("click", () => {
+  window.location.href = "ar.html";
+});
     stopButton.addEventListener("click", stopAR);
     document.getElementById("overlayStop").addEventListener("click", stopAR);
 
