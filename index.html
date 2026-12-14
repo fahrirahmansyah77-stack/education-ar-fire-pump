@@ -10,23 +10,17 @@
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
-  
-html, body {
-  min-height: 100%;
-  height: auto;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-body {
-  min-height: 100vh;
-}
-
-main {
-  overflow: visible;
-}
 
   <style>
+    html, body {
+      min-height: 100%;
+      height: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    body { min-height: 100vh; }
+    main { overflow: visible; }
+
     :root {
       --bg: #0b1220; --panel: #121e30; --panel2: #17263b;
       --text: #f4f7fb; --muted: #a9b7c9; --accent: #37bdf8;
@@ -90,8 +84,9 @@ main {
       color:var(--muted); text-align:center; font-size:12px; line-height:1.6; }
     /* Scene kamera menutupi area AR ketika pemindaian dimulai. */
     a-scene { position:fixed !important; inset:0 !important; width:100% !important; height:100% !important;
-      z-index:50 !important; display:none; }
-    a-scene.ar-active { display:block; }
+      z-index:50 !important; display:block !important; visibility:hidden; opacity:0;
+      pointer-events:none; }
+    a-scene.ar-active { visibility:visible; opacity:1; pointer-events:auto; }
     .ar-overlay { position:fixed; z-index:60; top:12px; left:12px; right:12px; display:none;
       justify-content:space-between; align-items:center; gap:10px; pointer-events:none; }
     .ar-overlay.show { display:flex; }
