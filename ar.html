@@ -2,114 +2,221 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#07111f">
 <title>AR Fire Pump Scanner</title>
 
 <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;background:#0b1220;color:#f4f7fb;
-  font-family:Arial,sans-serif;min-height:100vh;
+* {
+  box-sizing: border-box;
 }
-header{
-  padding:16px;background:#121e30;
-  display:flex;justify-content:space-between;align-items:center;
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #07111f;
+  color: white;
+  font-family: Arial, sans-serif;
 }
-header a{color:#37bdf8;text-decoration:none}
-main{padding:20px;max-width:800px;margin:auto}
-.panel{
-  background:#17263b;border:1px solid #293b52;
-  border-radius:16px;padding:20px;margin-top:16px;
+
+#arScene {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 1;
+  display: block;
 }
-h1{font-size:24px;margin:8px 0}
-p{color:#b9c6d6;line-height:1.6}
-button{
-  border:0;border-radius:10px;padding:13px 18px;
-  font-weight:bold;font-size:15px;cursor:pointer;
+
+#arScene canvas {
+  width: 100% !important;
+  height: 100% !important;
 }
-.primary{background:#37bdf8;color:#07111d}
-.secondary{background:#293b52;color:white}
-button:disabled{opacity:.5}
-#status{font-size:13px;color:#37bdf8}
-#details{display:none}
-#arScene{
-  position:fixed!important;inset:0!important;
-  width:100%!important;height:100%!important;
-  z-index:10;display:none;
+
+#topBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: 15px;
+  padding-top: max(15px, env(safe-area-inset-top));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(#07111fdd, transparent);
+  pointer-events: none;
 }
-#arScene.active{display:block}
-#arControls{
-  display:none;position:fixed;z-index:20;
-  top:12px;left:12px;right:12px;
-  justify-content:space-between;align-items:center;
-  gap:8px;pointer-events:none;
+
+#topBar > * {
+  pointer-events: auto;
 }
-#arControls.show{display:flex}
-#arControls>*{pointer-events:auto}
-#scanMessage{
-  background:#101d30eF;padding:12px;
-  border-radius:10px;font-size:13px;
+
+.logo {
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 1px;
 }
-#infoOverlay{
-  position:fixed;z-index:20;bottom:18px;
-  left:14px;right:14px;display:none;
-  background:#101d30f2;border:1px solid #37bdf8;
-  border-radius:16px;padding:17px;
-  max-height:35vh;overflow-y:auto;
+
+#backButton, #retryButton {
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 13px;
+  background: #172b42;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
 }
-#infoOverlay.show{display:block}
-#infoOverlay h2{font-size:19px;margin:5px 0}
-#infoOverlay p{font-size:14px;margin:8px 0}
-.tag{color:#37bdf8;font-size:11px;font-weight:bold;letter-spacing:1px}
+
+#scanStatus {
+  position: fixed;
+  z-index: 20;
+  top: 76px;
+  left: 15px;
+  right: 15px;
+  padding: 13px;
+  border: 1px solid #344c65;
+  border-radius: 12px;
+  background: #0b192bdc;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#bottomPanel {
+  position: fixed;
+  z-index: 20;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 18px 17px;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #07111f 18%);
+  text-align: center;
+}
+
+#instruction {
+  font-size: 12px;
+  color: #b9c8d8;
+  line-height: 1.5;
+  margin: 0;
+}
+
+#infoOverlay {
+  position: fixed;
+  z-index: 25;
+  left: 14px;
+  right: 14px;
+  bottom: 100px;
+  display: none;
+  max-height: 35vh;
+  overflow-y: auto;
+  padding: 17px;
+  border: 1px solid #37bdf8;
+  border-radius: 15px;
+  background: #0b192bf5;
+  box-shadow: 0 8px 30px #0008;
+}
+
+#infoOverlay.show {
+  display: block;
+}
+
+.tag {
+  color: #37bdf8;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+#overlayName {
+  margin: 8px 0;
+  font-size: 19px;
+}
+
+#overlayDescription {
+  color: #c2d0df;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+#loadingScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  background: #07111f;
+  text-align: center;
+}
+
+#loadingScreen h2 {
+  font-size: 21px;
+}
+
+#loadingScreen p {
+  color: #b9c8d8;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+#loadingScreen button {
+  margin-top: 12px;
+  padding: 13px 20px;
+  border: 0;
+  border-radius: 10px;
+  background: #37bdf8;
+  color: #07111f;
+  font-weight: bold;
+}
+
+.hidden {
+  display: none !important;
+}
 </style>
 </head>
 
 <body>
-<header>
-  <strong>✚ AR FIRE PUMP</strong>
-  <a href="index.html">← Kembali ke Website</a>
-</header>
 
-<main>
-  <section class="panel">
-    <div class="tag">AUGMENTED REALITY SCANNER</div>
-    <h1>Pemindaian Fire Pump</h1>
-    <p>
-      Aktifkan kamera HP, kemudian arahkan ke salah satu
-      gambar target fire pump yang tersedia di laptop atau
-      gambar yang sudah dicetak.
-    </p>
-    <button class="primary" id="startButton">MULAI SCAN AR</button>
-    <p id="status">Status: kamera belum diaktifkan.</p>
-  </section>
+<div id="loadingScreen">
+  <div class="tag">AUGMENTED REALITY</div>
+  <h2 id="loadingTitle">Menyiapkan AR Fire Pump...</h2>
+  <p id="loadingText">
+    Sistem sedang memuat model 3D dan menyiapkan kamera.
+    Izinkan akses kamera jika diminta browser.
+  </p>
+  <button id="retryButton" class="hidden">COBA LAGI</button>
+</div>
 
-  <section class="panel" id="details">
-    <div class="tag">POMPA TERDETEKSI</div>
-    <h2 id="pumpName">Nama Pompa</h2>
-    <p id="pumpDescription"></p>
-  </section>
+<div id="topBar">
+  <div class="logo">✚ AR FIRE PUMP</div>
+  <button id="backButton">← Kembali</button>
+</div>
 
-  <section class="panel">
-    <h3>Panduan Penggunaan</h3>
-    <p>1. Tekan tombol Mulai Scan AR.</p>
-    <p>2. Izinkan akses kamera pada browser.</p>
-    <p>3. Arahkan kamera ke gambar target pompa.</p>
-    <p>4. Amati model 3D yang muncul di atas gambar.</p>
-  </section>
-</main>
-
-<div id="arControls">
-  <span id="scanMessage">Arahkan kamera ke gambar pompa.</span>
-  <button class="secondary" id="stopButton">TUTUP AR</button>
+<div id="scanStatus">
+  Menyiapkan kamera...
 </div>
 
 <div id="infoOverlay">
   <div class="tag">POMPA TERDETEKSI</div>
   <h2 id="overlayName"></h2>
   <p id="overlayDescription"></p>
+</div>
+
+<div id="bottomPanel">
+  <p id="instruction">
+    Arahkan kamera ke gambar target fire pump.
+    Pastikan gambar terlihat jelas dan mendapat pencahayaan cukup.
+  </p>
 </div>
 
 <a-scene
@@ -121,184 +228,236 @@ button:disabled{opacity:.5}
     uiScanning: no;
     uiError: no;"
   color-space="sRGB"
-  renderer="colorManagement: true, physicallyCorrectLights: true"
+  renderer="colorManagement: true; physicallyCorrectLights: true"
   vr-mode-ui="enabled: false"
   device-orientation-permission-ui="enabled: false">
 
-  <a-assets timeout="30000">
+  <a-assets timeout="60000">
+
     <a-asset-item id="diesel"
-      src="assets/models/1.%20Diesel%20Engine%20Fire%20Pump.glb"></a-asset-item>
+      src="assets/models/1.%20Diesel%20Engine%20Fire%20Pump.glb">
+    </a-asset-item>
 
     <a-asset-item id="end"
-      src="assets/models/2.%20End%20Suction%20Fire%20Pump.glb"></a-asset-item>
+      src="assets/models/2.%20End%20Suction%20Fire%20Pump.glb">
+    </a-asset-item>
 
     <a-asset-item id="horizontal"
-      src="assets/models/3.%20Horizontal%20Split%20Case%20Fire%20Pump.glb"></a-asset-item>
+      src="assets/models/3.%20Horizontal%20Split%20Case%20Fire%20Pump.glb">
+    </a-asset-item>
 
     <a-asset-item id="jockey"
-      src="assets/models/4.%20Jockey%20Pump.glb"></a-asset-item>
+      src="assets/models/4.%20Jockey%20Pump.glb">
+    </a-asset-item>
 
     <a-asset-item id="vertical"
-      src="assets/models/5.%20Vertical%20Turbine%20Fire%20Pump.glb"></a-asset-item>
+      src="assets/models/5.%20Vertical%20Turbine%20Fire%20Pump.glb">
+    </a-asset-item>
+
   </a-assets>
 
   <a-entity mindar-image-target="targetIndex: 0" id="target0">
-    <a-gltf-model src="#diesel" position="0 0 0.05"
-      rotation="0 0 0" scale="0.25 0.25 0.25"></a-gltf-model>
+    <a-gltf-model src="#diesel"
+      position="0 0 0.05"
+      rotation="0 0 0"
+      scale="0.25 0.25 0.25">
+    </a-gltf-model>
   </a-entity>
 
   <a-entity mindar-image-target="targetIndex: 1" id="target1">
-    <a-gltf-model src="#end" position="0 0 0.05"
-      rotation="0 0 0" scale="0.25 0.25 0.25"></a-gltf-model>
+    <a-gltf-model src="#end"
+      position="0 0 0.05"
+      rotation="0 0 0"
+      scale="0.25 0.25 0.25">
+    </a-gltf-model>
   </a-entity>
 
   <a-entity mindar-image-target="targetIndex: 2" id="target2">
-    <a-gltf-model src="#horizontal" position="0 0 0.05"
-      rotation="0 0 0" scale="0.25 0.25 0.25"></a-gltf-model>
+    <a-gltf-model src="#horizontal"
+      position="0 0 0.05"
+      rotation="0 0 0"
+      scale="0.25 0.25 0.25">
+    </a-gltf-model>
   </a-entity>
 
   <a-entity mindar-image-target="targetIndex: 3" id="target3">
-    <a-gltf-model src="#jockey" position="0 0 0.05"
-      rotation="0 0 0" scale="0.25 0.25 0.25"></a-gltf-model>
+    <a-gltf-model src="#jockey"
+      position="0 0 0.05"
+      rotation="0 0 0"
+      scale="0.25 0.25 0.25">
+    </a-gltf-model>
   </a-entity>
 
   <a-entity mindar-image-target="targetIndex: 4" id="target4">
-    <a-gltf-model src="#vertical" position="0 0 0.05"
-      rotation="0 0 0" scale="0.25 0.25 0.25"></a-gltf-model>
+    <a-gltf-model src="#vertical"
+      position="0 0 0.05"
+      rotation="0 0 0"
+      scale="0.25 0.25 0.25">
+    </a-gltf-model>
   </a-entity>
 
-  <a-camera position="0 0 0"
-    look-controls="enabled: false"></a-camera>
+  <a-camera
+    position="0 0 0"
+    look-controls="enabled: false">
+  </a-camera>
+
 </a-scene>
 
 <script>
 const pumps = [
   {
-    name:"Diesel Engine Fire Pump",
-    description:"Pompa pemadam kebakaran yang menggunakan mesin diesel sebagai penggerak."
+    name: "Diesel Engine Fire Pump",
+    description: "Pompa pemadam kebakaran yang menggunakan mesin diesel sebagai penggerak utama."
   },
   {
-    name:"End Suction Fire Pump",
-    description:"Pompa sentrifugal dengan aliran masuk air melalui sisi ujung pompa."
+    name: "End Suction Fire Pump",
+    description: "Pompa sentrifugal dengan aliran masuk air melalui sisi ujung pompa."
   },
   {
-    name:"Horizontal Split Case Fire Pump",
-    description:"Pompa dengan casing terbelah secara horizontal untuk memudahkan pemeriksaan dan perawatan."
+    name: "Horizontal Split Case Fire Pump",
+    description: "Pompa dengan casing terbelah secara horizontal untuk memudahkan pemeriksaan dan perawatan."
   },
   {
-    name:"Jockey Pump",
-    description:"Pompa kecil yang membantu menjaga tekanan pada jaringan pemadam kebakaran."
+    name: "Jockey Pump",
+    description: "Pompa kecil yang berfungsi menjaga tekanan pada jaringan instalasi pemadam kebakaran."
   },
   {
-    name:"Vertical Turbine Fire Pump",
-    description:"Pompa vertikal yang digunakan untuk mengambil air dari sumber di bawah permukaan."
+    name: "Vertical Turbine Fire Pump",
+    description: "Pompa vertikal yang digunakan untuk mengambil air dari sumber di bawah permukaan."
   }
 ];
 
 const scene = document.getElementById("arScene");
-const startButton = document.getElementById("startButton");
-const stopButton = document.getElementById("stopButton");
-const statusText = document.getElementById("status");
-const controls = document.getElementById("arControls");
-const info = document.getElementById("infoOverlay");
+const statusBox = document.getElementById("scanStatus");
+const infoOverlay = document.getElementById("infoOverlay");
+const loadingScreen = document.getElementById("loadingScreen");
+const loadingTitle = document.getElementById("loadingTitle");
+const loadingText = document.getElementById("loadingText");
+const retryButton = document.getElementById("retryButton");
 
 let running = false;
 let currentTarget = null;
+let starting = false;
 
-scene.addEventListener("loaded", () => {
-  startButton.disabled = false;
-});
+function setError(message) {
+  loadingTitle.textContent = "Kamera belum dapat dijalankan";
+  loadingText.textContent = message;
+  retryButton.classList.remove("hidden");
+}
 
-startButton.disabled = true;
-statusText.textContent = "Status: memuat sistem AR...";
+async function startAR() {
+  if (starting || running) return;
 
-async function startAR(){
-  if(!window.isSecureContext){
-    statusText.textContent = "Gunakan website melalui HTTPS.";
+  starting = true;
+  retryButton.disabled = true;
+  retryButton.textContent = "MEMUAT...";
+
+  if (!window.isSecureContext) {
+    setError("Buka halaman melalui HTTPS agar browser dapat menggunakan kamera.");
+    starting = false;
+    retryButton.disabled = false;
+    retryButton.textContent = "COBA LAGI";
     return;
   }
 
-  try{
-    startButton.disabled = true;
-    statusText.textContent = "Menyiapkan kamera...";
-    scene.classList.add("active");
-    controls.classList.add("show");
+  try {
+    loadingScreen.classList.remove("hidden");
+    loadingTitle.textContent = "Menyiapkan kamera...";
+    loadingText.textContent = "Mohon izinkan akses kamera pada browser.";
+    retryButton.classList.add("hidden");
 
-    await scene.systems["mindar-image-system"].start();
+    await new Promise((resolve, reject) => {
+      if (scene.hasLoaded) {
+        resolve();
+      } else {
+        scene.addEventListener("loaded", resolve, { once: true });
+        scene.addEventListener("error", reject, { once: true });
+      }
+    });
+
+    const system = scene.systems["mindar-image-system"];
+
+    if (!system) {
+      throw new Error("Sistem MindAR tidak berhasil dimuat.");
+    }
+
+    await system.start();
 
     running = true;
-    statusText.textContent = "Kamera aktif. Arahkan ke gambar target.";
-    document.getElementById("scanMessage").textContent =
-      "Arahkan kamera ke gambar target pompa.";
-  }catch(error){
-    console.error(error);
-    scene.classList.remove("active");
-    controls.classList.remove("show");
-    startButton.disabled = false;
-    statusText.textContent = "Kamera gagal aktif. Periksa izin kamera dan coba lagi.";
+    statusBox.textContent = "Kamera aktif. Arahkan ke gambar target fire pump.";
+    loadingScreen.classList.add("hidden");
+
+  } catch (error) {
+    console.error("AR Error:", error);
+
+    setError(
+      "Kamera gagal diaktifkan. Periksa izin kamera browser, koneksi internet, dan coba buka kembali halaman."
+    );
+
+  } finally {
+    starting = false;
+    retryButton.disabled = false;
+    retryButton.textContent = "COBA LAGI";
   }
 }
 
-async function stopAR(){
-  if(running){
-    try{
+async function stopAR() {
+  try {
+    if (running) {
       await scene.systems["mindar-image-system"].stop();
-    }catch(error){
-      console.warn(error);
     }
+  } catch (error) {
+    console.warn(error);
   }
 
   running = false;
   currentTarget = null;
-  scene.classList.remove("active");
-  controls.classList.remove("show");
-  info.classList.remove("show");
-  startButton.disabled = false;
-  statusText.textContent = "Kamera telah dihentikan.";
+  window.location.href = "index.html";
 }
 
-pumps.forEach((pump,index)=>{
-  const target = document.getElementById("target"+index);
+pumps.forEach((pump, index) => {
+  const target = document.getElementById("target" + index);
 
-  target.addEventListener("targetFound",()=>{
+  target.addEventListener("targetFound", () => {
     currentTarget = index;
 
-    document.getElementById("scanMessage").textContent =
-      "Target terdeteksi: " + pump.name;
+    statusBox.textContent = "Target terdeteksi: " + pump.name;
 
     document.getElementById("overlayName").textContent = pump.name;
-    document.getElementById("overlayDescription").textContent =
-      pump.description;
+    document.getElementById("overlayDescription").textContent = pump.description;
 
-    document.getElementById("pumpName").textContent = pump.name;
-    document.getElementById("pumpDescription").textContent =
-      pump.description;
-
-    document.getElementById("details").style.display = "block";
-    info.classList.add("show");
-
-    statusText.textContent = "Target " + pump.name + " berhasil dikenali.";
+    infoOverlay.classList.add("show");
   });
 
-  target.addEventListener("targetLost",()=>{
-    if(currentTarget === index){
+  target.addEventListener("targetLost", () => {
+    if (currentTarget === index) {
       currentTarget = null;
-      info.classList.remove("show");
-      document.getElementById("scanMessage").textContent =
-        "Target tidak terlihat. Arahkan kamera kembali.";
-      statusText.textContent = "Target tidak terlihat kamera.";
+      infoOverlay.classList.remove("show");
+      statusBox.textContent = "Target tidak terlihat. Arahkan kamera kembali.";
     }
   });
 });
 
-startButton.addEventListener("click",startAR);
-stopButton.addEventListener("click",stopAR);
+document.getElementById("backButton").addEventListener("click", stopAR);
+retryButton.addEventListener("click", startAR);
 
-window.addEventListener("beforeunload",()=>{
-  if(running){
-    scene.systems["mindar-image-system"].stop();
+// Mulai scanner secara otomatis saat halaman siap.
+if (document.readyState === "complete") {
+  startAR();
+} else {
+  window.addEventListener("load", startAR, { once: true });
+}
+
+window.addEventListener("pagehide", () => {
+  if (running) {
+    try {
+      scene.systems["mindar-image-system"].stop();
+    } catch (error) {
+      console.warn(error);
+    }
   }
 });
 </script>
+
 </body>
 </html>
