@@ -16,7 +16,7 @@ main{width:min(1180px,100%);margin:auto;padding:22px 18px 50px}
 .back{display:inline-block;text-decoration:none;color:white;background:#263752;padding:13px 18px;border-radius:12px;margin:4px 0 20px}
 h1{font-size:clamp(23px,4vw,34px);margin:4px 0 8px;overflow-wrap:anywhere}
 .subtitle{color:var(--muted);line-height:1.6;margin:0 0 22px}
-.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:18px;align-items:start;width:100%}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;width:100%;max-width:920px;margin:0 auto}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;min-width:0;width:100%}
 .viewer-wrap{background:#e9eef4;border-radius:16px;overflow:hidden;position:relative;width:100%}
 model-viewer{display:block;width:100%;height:430px;background:#e9eef4;--poster-color:#e9eef4}
@@ -37,7 +37,7 @@ button{font:inherit}
 .component-list{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
 .component{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;min-width:0;padding:11px;background:#101b2e;border:1px solid #2a3a57;border-radius:12px;color:var(--text);cursor:pointer}
 .component.selected{border-color:var(--cyan);background:#1a3550}
-.number{flex:0 0 23px;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#c62828;color:#fff;font-weight:800;font-size:11px}
+
 .component strong{display:block;font-size:13px;margin:1px 0 3px;overflow-wrap:anywhere}
 .component small{display:block;color:var(--muted);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
 .selected-info{border:1px solid #3b6384;background:#10283d;border-radius:14px;padding:14px;margin-top:14px;min-width:0}
@@ -72,26 +72,26 @@ button{font:inherit}
 <p class="subtitle" id="pumpDescription">Model 3D dan penjelasan komponen fire pump.</p>
 
 <div class="layout">
-  <section class="panel">
+  <section class="panel viewer-panel">
     <div class="viewer-wrap">
       <model-viewer id="pumpModel" camera-controls touch-action="pan-y" shadow-intensity="1"
-        exposure="1" camera-orbit="0deg 70deg auto" interaction-prompt="auto" camera-target="auto auto auto"
-        alt="Model 3D fire pump">
+        exposure="1" camera-orbit="0deg 70deg auto" interaction-prompt="auto"
+        camera-target="auto auto auto" alt="Model 3D fire pump">
       </model-viewer>
     </div>
     <div class="viewer-controls">
       <button class="control" id="toggleRotate">Putar otomatis</button>
       <button class="control" id="resetView">Atur ulang kamera</button>
     </div>
-    <p class="hint">Pilih nama komponen pada daftar di bawah untuk memusatkan kamera dan memperbesar area komponen tersebut. Geser model untuk melihat sisi lainnya.</p>
+    <p class="hint">Pilih nama komponen pada daftar di bawah. Kamera akan diarahkan ke bagian yang dipilih dan memperbesarnya. Geser model untuk melihat sisi lainnya.</p>
     <div class="selected-info" id="selectedInfo">
       <div class="tag">KOMPONEN TERPILIH</div>
-      <div class="name">Pilih nomor komponen</div>
-      <p>Nama dan fungsi komponen akan tampil di sini.</p>
+      <div class="name">Pilih nama komponen</div>
+      <p>Penjelasan komponen akan tampil di sini.</p>
     </div>
   </section>
 
-  <aside class="panel">
+  <section class="panel details-panel">
     <div class="info-card">
       <div class="tag">INFORMASI POMPA</div>
       <h2 id="pumpTitle">Fire Pump</h2>
@@ -105,7 +105,7 @@ button{font:inherit}
     </div>
     <h2 class="section-title">Bagian-bagian Pompa</h2>
     <div class="component-list" id="componentList"></div>
-  </aside>
+  </section>
 </div>
 </main>
 
@@ -129,7 +129,18 @@ const pumps = [
  ["Pressure gauge","Menunjukkan tekanan air pada sisi keluaran pompa."],
  ["Rangka dasar / skid","Menopang dan menyatukan mesin, pompa, panel, serta perlengkapan pada satu rangka."]
  ],
- positions:[[-1.15,1.28,.52],[-1.48,.78,.52],[-.83,.67,.52],[-1.05,.20,.52],[.02,1.35,.52],[1.30,.68,.48],[1.35,.60,.52],[.52,.55,.52],[1.55,.94,.48],[0,.08,.45]]
+ focus:[
+  [-.48,1.12,0,.55],   // Exhaust / muffler
+  [-1.42,.68,0,.62],   // Radiator
+  [-.78,.68,0,.82],    // Mesin diesel
+  [-.88,.27,.05,.52],  // Baterai starter
+  [0,1.12,0,.72],      // Panel kontrol diesel
+  [-1.02,.72,-.08,.55],// Tangki diesel
+  [1.18,.62,0,.72],    // Pompa
+  [.57,.58,0,.55],     // Kopling
+  [1.38,.88,.12,.42],  // Pressure gauge
+  [0,.12,0,.92]        // Rangka dasar
+]
 },
 {
  name:"End Suction Fire Pump", code:"FP-04",
@@ -154,18 +165,18 @@ const pumps = [
  // Urutan: flange hisap, casing volute, pressure gauge, katup air vent,
  // flange keluaran, rumah bearing, pelindung kopling, motor, terminal box,
  // base plate, dan eye bolt.
- positions:[
-  [-.640,.420,.176], // 1 Flange hisap: bidang muka depan flange
-  [-.345,.445,.258], // 2 Casing volute: permukaan depan rumah pompa
-  [-.099,.755,.115], // 3 Pressure gauge: tepat di muka dial
-  [-.290,.905,-.067],// 4 Katup air vent: sisi belakang; muncul saat model diputar
-  [-.290,.813,.141], // 5 Flange keluaran: tepi depan flange atas
-  [.060,.420,.106],  // 6 Rumah bearing: permukaan depan bearing
-  [.280,.420,.169],  // 7 Pelindung kopling: permukaan depan pelindung
-  [.690,.420,.216],  // 8 Motor listrik: permukaan depan badan motor
-  [.720,.450,.340],  // 9 Terminal box: permukaan muka penutup
-  [-.200,.165,.252], // 10 Base plate: bibir depan pelat dasar
-  [.620,.720,.009]   // 11 Eye bolt: pusat cincin angkat
+ focus:[
+  [-.620,.420,0,.52],       // 1 Flange hisap: centroid mesh Flens_Hisap
+  [-.240,.443,.006,.58],    // 2 Casing volute: centroid Rumah_Pompa_Volute
+  [-.099,.755,.066,.34],    // 3 Pressure gauge: centroid muka dial
+  [-.290,.864,-.095,.28],   // 4 Katup air vent: centroid Katup_Udara_Badan
+  [-.290,.632,0,.40],       // 5 Flange keluaran: area leher/flange tekan
+  [.060,.420,0,.38],        // 6 Rumah bearing: centroid Rumah_Bearing
+  [.280,.420,0,.38],        // 7 Pelindung kopling: centroid Pelindung_Kopling
+  [.690,.420,0,.78],        // 8 Motor listrik: centroid badan motor
+  [.720,.450,.275,.34],     // 9 Terminal box: centroid Terminal_Box
+  [-.200,.163,0,.72],       // 10 Base plate: centroid Pelat_Pompa
+  [.620,.720,0,.30]         // 11 Eye bolt: centroid Cincin_Angkat
  ]
 },
 {
@@ -187,7 +198,19 @@ const pumps = [
  ["Base frame","Rangka dasar yang menopang dan menjaga keselarasan pompa dan motor."],
  ["Flexible joint","Mengurangi perpindahan getaran dari pompa ke jaringan pipa."]
  ],
- positions:[[1.2,1.45,.42],[.8,1.35,.42],[.15,1.25,.42],[-.15,.75,.42],[-1.1,.55,.42],[.28,.55,.42],[.95,.65,.42],[1.15,.95,.42],[1.0,1.55,.42],[.1,.08,.42],[-1.15,.65,.42]]
+ focus:[
+  [-.95,.96,0,.38],    // Gate valve
+  [-.78,1.52,0,.34],   // Pressure gauge keluaran
+  [.12,.96,0,.34],     // Pressure gauge casing
+  [-.58,.58,0,.62],    // Split case casing
+  [-1.08,.82,0,.42],   // Flange hisap
+  [.12,.48,0,.42],     // Dudukan kopling
+  [.96,.40,0,.82],     // Motor listrik
+  [.98,.88,.08,.38],   // Terminal box
+  [.28,1.48,0,.34],    // Eye bolt
+  [.12,.10,0,.92],     // Base frame
+  [-1.12,.66,.05,.38]  // Flexible joint
+ ]
 },
 {
  name:"Jockey Pump", code:"FP-05",
@@ -206,7 +229,17 @@ const pumps = [
  ["Elbow dan flange","Mengubah arah aliran dan menghubungkan pompa dengan jaringan pipa."],
  ["Base plate","Menopang pompa agar berdiri stabil."]
  ],
- positions:[[0,1.32,.22],[.18,1.15,.22],[0,.62,.22],[.28,.82,.22],[-.22,.82,.22],[.20,.90,.22],[.2,.32,.22],[-.2,.25,.22],[0,.05,.22]]
+ focus:[
+  [0,1.20,0,.62],       // Motor listrik
+  [-.40,.96,0,.34],     // Terminal box
+  [0,.54,0,.46],        // Rumah pompa multistage
+  [-.42,.70,.02,.30],   // Pressure switch
+  [-.43,.84,.02,.30],   // Pressure gauge
+  [-.40,.78,0,.30],     // Fitting kuningan
+  [.12,.30,0,.32],      // Gate valve
+  [-.48,.60,0,.38],     // Elbow dan flange
+  [0,.08,0,.68]         // Base plate
+ ]
 },
 {
  name:"Vertical Turbine Fire Pump", code:"FP-03",
@@ -224,7 +257,16 @@ const pumps = [
  ["Strainer","Menyaring benda asing agar tidak masuk ke bagian impeller."],
  ["Kaki penyangga","Menopang pompa agar berdiri tegak dan stabil."]
  ],
- positions:[[.35,3.85,.35],[.95,3.1,.35],[.75,3.45,.35],[1.05,2.95,.35],[1.15,2.75,.35],[.35,1.65,.35],[.35,.25,.35],[.85,.10,.35]]
+ focus:[
+  [0,3.58,0,.95],       // Motor listrik vertikal
+  [.82,2.91,0,.34],     // Pressure gauge
+  [.20,2.72,0,.78],     // Discharge head
+  [.92,2.77,0,.48],     // Discharge elbow
+  [1.10,2.78,0,.42],    // Flange keluaran
+  [0,1.62,0,.95],       // Column pipe
+  [0,.28,0,.52],        // Strainer
+  [0,.08,0,.72]         // Kaki penyangga
+ ]
 }
 ];
 
@@ -235,25 +277,25 @@ const viewer = document.getElementById("pumpModel");
 const list = document.getElementById("componentList");
 let selected = -1;
 function zoomToComponent(index){
- const p=pump.positions[index];
- if(!p || !viewer.loaded) return;
+ const target = pump.focus[index];
+ if(!target || !viewer.loaded) return;
  showComponent(index);
 
- // Arahkan titik fokus tepat ke koordinat komponen yang dipilih.
- viewer.cameraTarget=p.map(v=>Number(v).toFixed(4)+"m").join(" ");
+ const [x,y,z,radius] = target;
+ // Fokus kamera menggunakan titik model dalam meter.
+ viewer.cameraTarget = `${x}m ${y}m ${z}m`;
  try{
-   const orbit=viewer.getCameraOrbit();
-   const dims=viewer.getDimensions();
-   const maxDim=Math.max(dims.x||0,dims.y||0,dims.z||0,0.1);
-   // Zoom dekat: sekitar 9% dari dimensi terbesar model, bukan 30% radius lama.
-   // Batas bawah mencegah kamera masuk terlalu jauh ke dalam geometri kecil.
-   const radius=Math.max(0.075,Math.min(0.28,maxDim*0.09));
-   viewer.cameraOrbit=`${orbit.theta}rad ${orbit.phi}rad ${radius}m`;
-   viewer.fieldOfView="25deg";
+   const orbit = viewer.getCameraOrbit();
+   const theta = Number.isFinite(orbit.theta) ? orbit.theta : 0;
+   // Radius khusus tiap komponen agar bagian kecil tidak terlalu jauh
+   // dan komponen besar tidak terpotong.
+   const safeRadius = Math.max(0.28, Math.min(1.35, radius));
+   viewer.fieldOfView = "22deg";
+   viewer.cameraOrbit = `${theta}rad 1.30rad ${safeRadius}m`;
    viewer.jumpCameraToGoal();
- }catch(e){
-   viewer.cameraOrbit="0deg 70deg 0.12m";
-   viewer.fieldOfView="25deg";
+ }catch(error){
+   viewer.cameraOrbit = `0deg 1.30rad ${Math.max(0.35, Math.min(1.2, radius))}m`;
+   viewer.fieldOfView = "22deg";
    viewer.jumpCameraToGoal();
  }
 }
@@ -262,7 +304,7 @@ function showComponent(index){
  selected = index;
  document.querySelectorAll(".component").forEach((el,i)=>el.classList.toggle("selected",i===index));
  document.getElementById("selectedInfo").innerHTML =
- `<div class="tag">KOMPONEN ${String(index+1).padStart(2,"0")}</div>
+ `<div class="tag">KOMPONEN TERPILIH</div>
   <div class="name">${item[0]}</div><p>${item[1]}</p>`;
 }
 function render(){
@@ -280,12 +322,10 @@ function render(){
  pump.components.forEach((item,index)=>{
    const b=document.createElement("button");
    b.className="component";
-   b.innerHTML=`<span class="number">${index+1}</span><span><strong>${item[0]}</strong><small>${item[1]}</small></span>`;
+   b.innerHTML=`<span><strong>${item[0]}</strong><small>${item[1]}</small></span>`;
    b.addEventListener("click",()=>zoomToComponent(index));
    list.appendChild(b);
  });
- // Posisi nomor menggunakan koordinat yang tersimpan pada data pompa.
- refreshHotspots();
  if(pump.components.length) showComponent(0);
 }
 document.getElementById("toggleRotate").addEventListener("click",e=>{
