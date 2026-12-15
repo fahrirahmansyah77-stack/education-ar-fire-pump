@@ -176,46 +176,60 @@ const pumps = [
 {
  name:"Horizontal Split Case Fire Pump", code:"FP-01",
  model:"assets/models/3.%20Horizontal%20Split%20Case%20Fire%20Pump.glb",
- description:"Pompa sentrifugal dengan casing yang terbelah secara horizontal sehingga bagian dalamnya lebih mudah diperiksa.",
- function:"Menyuplai air bertekanan pada jaringan hidran dan sprinkler, umumnya untuk kebutuhan kapasitas besar.",
+ description:"Pompa sentrifugal dengan casing terbelah secara horizontal untuk memudahkan pemeriksaan bagian dalam.",
+ function:"Menyuplai air bertekanan ke jaringan proteksi kebakaran.",
  classification:"Pompa utama", construction:"Horizontal Split Case", driver:"Motor listrik",
  components:[
-  ["Flange hisap","Sambungan masuk air dari sumber menuju pompa."],
-  ["Katup / perlengkapan sisi atas","Perlengkapan pada jalur pipa di bagian atas pompa."],
-  ["Casing split case","Rumah pompa yang terbelah horizontal untuk memudahkan pemeriksaan bagian dalam."],
-  ["Katup air vent","Membantu mengeluarkan udara dari bagian atas casing."],
-  ["Flange keluaran","Sambungan sisi tekan untuk mengalirkan air ke jaringan."],
-  ["Pelindung kopling","Melindungi bagian kopling antara pompa dan motor."],
-  ["Motor listrik","Menghasilkan putaran untuk menggerakkan pompa."],
-  ["Terminal box","Tempat sambungan kabel listrik motor."]
+  ["Casing split case","Rumah pompa tempat impeller bekerja dan mengarahkan aliran air."],
+  ["Pipa sisi atas","Jalur pipa pada bagian atas pompa yang menghubungkan rangkaian perpipaan."],
+  ["Flange pipa","Sambungan baut untuk menghubungkan pipa dengan rangkaian pompa."],
+  ["Pressure gauge","Alat ukur tekanan yang dipasang pada bagian atas casing/rangkaian pompa."],
+  ["Poros dan kopling","Meneruskan putaran dari motor listrik menuju pompa."],
+  ["Motor listrik","Menghasilkan tenaga putar untuk menggerakkan pompa."],
+  ["Terminal box motor","Tempat sambungan kabel listrik pada motor."],
+  ["Base frame","Rangka dasar yang menopang pompa dan motor."]
  ],
+ // Titik fokus disesuaikan dengan posisi komponen pada model GLB dan gambar acuan.
  positions:[
-  [-.93,.95,.38],[-.62,1.42,.30],[-.68,.86,.42],[-.35,1.30,.36],
-  [-.20,.80,.40],[.05,.74,.38],[.88,.78,.38],[.48,.62,.43]
+  [-.12,.78,.34],    // 1 casing pompa
+  [-.64,1.28,.02],   // 2 pipa sisi atas
+  [-.91,1.08,.30],   // 3 flange pipa sisi kiri
+  [-.68,1.58,0],     // 4 pressure gauge / instrumen di puncak
+  [.35,.69,.20],     // 5 poros dan kopling
+  [1.04,.61,.25],    // 6 motor listrik
+  [.98,.89,.27],     // 7 terminal box
+  [.10,.12,.35]      // 8 base frame
  ],
- zoomRadius:[.48,.38,.82,.34,.48,.52,.92,.38]
+ zoomRadius:[.48,.40,.34,.24,.36,.78,.30,.78]
 },
 {
  name:"Jockey Pump", code:"FP-05",
  model:"assets/models/4.%20Jockey%20Pump.glb",
- description:"Pompa kecil yang digunakan untuk menjaga tekanan pada jaringan pipa proteksi kebakaran.",
- function:"Mempertahankan tekanan jaringan dengan mengganti penurunan tekanan kecil agar pompa utama tidak sering menyala.",
- classification:"Pemelihara tekanan", construction:"Vertical Multistage", driver:"Motor listrik",
+ description:"Pompa kecil bertekanan yang digunakan untuk menjaga tekanan pada jaringan pipa proteksi kebakaran.",
+ function:"Mengganti kehilangan tekanan kecil pada jaringan agar pompa utama tidak perlu sering menyala.",
+ classification:"Pompa pemelihara tekanan", construction:"Vertical Multistage", driver:"Motor listrik",
  components:[
-  ["Motor listrik","Menghasilkan putaran untuk menggerakkan pompa."],
-  ["Terminal box","Tempat sambungan kabel listrik motor."],
-  ["Rumah pompa multistage","Berisi susunan impeller bertingkat untuk meningkatkan tekanan air."],
-  ["Pressure gauge","Menunjukkan tekanan pada rangkaian pompa."],
-  ["Katup / fitting tekanan","Menghubungkan perlengkapan pengukuran dan pengaturan tekanan."],
-  ["Pipa keluaran","Menyalurkan air dari pompa menuju jaringan."],
-  ["Sambungan hisap / keluaran bawah","Menghubungkan badan pompa dengan jalur perpipaan."],
-  ["Base plate","Menopang pompa agar berdiri stabil."]
+  ["Motor listrik","Penggerak utama yang mengubah energi listrik menjadi putaran."],
+  ["Terminal box","Kotak sambungan kabel listrik motor."],
+  ["Discharge head","Kepala pompa yang menghubungkan bagian pompa dengan jalur keluaran."],
+  ["Discharge elbow","Sambungan pipa berbentuk belokan untuk mengarahkan aliran ke jalur keluaran."],
+  ["Flange keluaran","Sambungan baut untuk menghubungkan pompa ke pipa jaringan."],
+  ["Badan pompa multistage","Rumah bertingkat tempat impeller menaikkan tekanan air."],
+  ["Sambungan hisap bawah","Jalur masuk air menuju tahapan pompa."],
+  ["Base plate","Pelat dasar yang menopang dan menjaga posisi pompa."]
  ],
+ // Titik fokus mengikuti susunan vertikal model: motor di atas, badan pompa di tengah, dudukan di bawah.
  positions:[
-  [0,1.24,.22],[.18,1.20,.22],[-.16,.72,.24],[-.46,1.03,.22],
-  [-.48,.78,.22],[-.15,.43,.22],[-.43,.30,.22],[0,.06,.22]
+  [-.005,1.335,.17],  // 1 motor
+  [.182,1.200,-.035], // 2 terminal box (decal pada GLB)
+  [-.02,1.015,.18],   // 3 discharge head
+  [-.33,.995,.15],    // 4 discharge elbow/branch
+  [-.47,.86,.15],     // 5 flange keluaran
+  [-.16,.66,.20],     // 6 badan multistage
+  [-.43,.31,.17],     // 7 sambungan hisap bawah
+  [-.12,.07,.20]      // 8 base plate
  ],
- zoomRadius:[.68,.34,.72,.32,.38,.52,.48,.72]
+ zoomRadius:[.56,.24,.48,.34,.30,.52,.34,.62]
 },
 {
  name:"Vertical Turbine Fire Pump", code:"FP-03",
