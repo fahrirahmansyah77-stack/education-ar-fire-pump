@@ -20,22 +20,13 @@ h1{font-size:clamp(23px,4vw,34px);margin:4px 0 8px;overflow-wrap:anywhere}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;min-width:0;width:100%}
 .viewer-wrap{background:#e9eef4;border-radius:16px;overflow:hidden;position:relative;width:100%}
 model-viewer{display:block;width:100%;height:430px;background:#e9eef4;--poster-color:#e9eef4}
-/* Titik jangkar hotspot tidak ditampilkan; nomor dan garis digambar pada overlay. */
+/* Nomor bulat langsung berada pada titik komponen 3D; tanpa garis penunjuk. */
 .hotspot{width:2px;height:2px;min-width:2px;min-height:2px;padding:0;border:0;opacity:0;pointer-events:none;transform:translate(-50%,-50%)}
-.callout-lines,.callout-labels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.callout-lines{z-index:3;overflow:visible}
-.callout-lines line{stroke:#26314a;stroke-width:1.7;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.callout-lines circle{fill:#26314a}
-.callout-labels{z-index:4}
-.callout-label{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2px solid #26314a;background:#fff;color:#26314a;font-family:Georgia,serif;font-size:18px;line-height:1;display:grid;place-items:center;padding:0;box-shadow:0 2px 5px #0003;pointer-events:auto;cursor:pointer;z-index:1}
-.callout-label[data-active="true"]{background:#dcefff;border:2px solid #0875b7;color:#075985;box-shadow:0 0 0 3px #fff}
+.callout-labels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.callout-label{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;border:2px solid #26314a;background:#fff;color:#26314a;font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:17px;line-height:1;display:grid;place-items:center;padding:0;box-shadow:0 2px 7px #0005;pointer-events:auto;cursor:pointer;z-index:1}
+.callout-label[data-active="true"]{background:#0875b7;border:2px solid #fff;color:#fff;box-shadow:0 0 0 3px #0875b7}
 .callout-label:focus-visible{outline:3px solid #0875b7;outline-offset:2px}
-.callout-labels.hidden,.callout-lines.hidden{display:none}
-.calibration-box{display:none;margin-top:12px;padding:13px;border:1px solid #5b789e;background:#10283d;border-radius:12px}
-.calibration-box.show{display:block}.calibration-box p{font-size:13px;line-height:1.55;color:var(--muted);margin:7px 0 10px}
-.calibration-status{font-size:13px;color:var(--cyan);font-weight:700;margin-top:8px}
-.control.calibrating{background:#a52e35;border-color:#ff777d}
-@media(max-width:480px){.calibration-box .control{width:100%}}
+.callout-labels.hidden{display:none}
 .viewer-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 button{font:inherit}
 .control{border:1px solid var(--line);background:#263752;color:white;padding:10px 13px;border-radius:10px;cursor:pointer}
@@ -94,7 +85,6 @@ button{font:inherit}
         alt="Model 3D fire pump">
         <button class="hotspot" slot="hotspot-1" data-position="-1.15m 1.28m 0.52m" data-normal="0 0 1" data-component="0">1</button>
       </model-viewer>
-      <svg id="calloutLines" class="callout-lines" aria-hidden="true"></svg>
       <div id="calloutLabels" class="callout-labels"></div>
     </div>
     <div class="viewer-controls">
@@ -102,20 +92,7 @@ button{font:inherit}
       <button class="control" id="toggleRotate">Putar otomatis</button>
       <button class="control" id="resetView">Atur ulang kamera</button>
     </div>
-    <div class="viewer-controls">
-      <button class="control" id="calibrationToggle">Atur posisi nomor</button>
-    </div>
-    <div class="calibration-box" id="calibrationBox">
-      <strong>MODE KALIBRASI PENOMORAN</strong>
-      <p>Pilih komponen dari daftar di samping, lalu ketuk tepat pada permukaan komponen di model 3D. Putar atau perbesar model terlebih dahulu bila perlu. Posisi tersimpan di browser ini. Pilih nama komponen dari daftar, lalu ketuk permukaan modelnya. Pastikan yang disentuh adalah model, bukan latar.</p>
-      <div class="calibration-status" id="calibrationStatus">Pilih komponen yang ingin diatur.</div>
-      <div class="viewer-controls">
-        <button class="control" id="saveCalibration">Simpan posisi</button>
-        <button class="control" id="exportCalibration">Ekspor koordinat JSON</button>
-        <button class="control" id="resetCalibration">Hapus hasil kalibrasi</button>
-      </div>
-    </div>
-    <p class="hint">Nomor bergaya gambar teknik dihubungkan ke komponen dengan garis penunjuk. Geser model untuk memutar dan cubit untuk memperbesar. Ketuk nomor atau pilih komponen dari daftar.</p>
+    <p class="hint">Nomor bulat ditempatkan langsung pada bagian model. Ketuk nomor untuk memilih komponen dan memperbesar tampilannya. Geser model untuk melihat dari sudut lain.</p>
     <div class="selected-info" id="selectedInfo">
       <div class="tag">KOMPONEN TERPILIH</div>
       <div class="name">Pilih nomor komponen</div>
@@ -256,31 +233,15 @@ const viewer = document.getElementById("pumpModel");
 const list = document.getElementById("componentList");
 let labelsVisible = true;
 let selected = -1;
-let calibrationMode = false;
-let calibratedPositions = {};
-const calibrationKey = () => `firepump-hotspots-v1-${pumpIndex}`;
-function readCalibration(){
- try { calibratedPositions = JSON.parse(localStorage.getItem(calibrationKey()) || "{}"); }
- catch { calibratedPositions = {}; }
-}
-function currentPosition(index){
- const saved = calibratedPositions[index];
- return saved && Array.isArray(saved.position) && saved.position.length===3 ? saved : null;
-}
-function setCalibrationStatus(message){
- document.getElementById("calibrationStatus").textContent=message;
-}
 function refreshHotspots(){
  viewer.querySelectorAll(".hotspot").forEach(el=>el.remove());
  pump.components.forEach((item,index)=>{
-   const saved=currentPosition(index);
-   const pos=saved ? saved.position : pump.positions[index];
-   const normal=saved ? saved.normal : [0,0,1];
+   const pos=pump.positions[index];
    const anchor=document.createElement("button");
    anchor.className="hotspot";
    anchor.slot="hotspot-"+(index+1);
    anchor.dataset.position=pos.map(v=>Number(v).toFixed(4)+"m").join(" ");
-   anchor.dataset.normal=normal.map(v=>Number(v).toFixed(4)).join(" ");
+   anchor.dataset.normal="0 0 1";
    anchor.dataset.component=index;
    anchor.setAttribute("aria-hidden","true");
    anchor.tabIndex=-1;
@@ -289,7 +250,6 @@ function refreshHotspots(){
  renderCallouts();
  scheduleCalloutUpdate();
 }
-
 let calloutFrame=0;
 function scheduleCalloutUpdate(){
  if(calloutFrame) cancelAnimationFrame(calloutFrame);
@@ -304,64 +264,41 @@ function renderCallouts(){
    button.type="button";
    button.textContent=String(index+1);
    button.dataset.component=index;
-   button.setAttribute("aria-label",`Komponen ${index+1}: ${item[0]}`);
-   button.addEventListener("click",()=>showComponent(index));
+   button.setAttribute("aria-label",`Komponen ${index+1}: ${item[0]}. Ketuk untuk memperbesar.`);
+   button.addEventListener("click",()=>zoomToComponent(index));
    holder.appendChild(button);
  });
  updateCallouts();
 }
 function updateCallouts(){
  if(!pump || !viewer.loaded) return;
- const svg=document.getElementById("calloutLines");
  const holder=document.getElementById("calloutLabels");
  const w=viewer.clientWidth, h=viewer.clientHeight;
- svg.setAttribute("viewBox",`0 0 ${w} ${h}`);
- svg.setAttribute("width",w); svg.setAttribute("height",h); svg.innerHTML="";
- const ns="http://www.w3.org/2000/svg", buttons=[...holder.querySelectorAll(".callout-label")];
- const placed=[]; const radius=19, margin=radius+5, gap=5;
- // Susun label secara dinamis agar lingkaran tidak saling menimpa.
+ const buttons=[...holder.querySelectorAll(".callout-label")];
  buttons.forEach((button,index)=>{
    const projected=viewer.queryHotspot("hotspot-"+(index+1));
    if(!projected || !projected.canvasPosition || projected.facingCamera===false){button.style.display="none";return;}
-   const ax=projected.canvasPosition.x, ay=projected.canvasPosition.y;
-   const pref=pump.callouts?.[index] || [.18,.18];
-   const preferred=[ax+pref[0]*w, ay+pref[1]*h];
-   const dirs=[[1,0],[-1,0],[0,-1],[0,1],[.8,-.8],[-.8,-.8],[.8,.8],[-.8,.8]];
-   const distance=Math.max(58,Math.min(105,Math.min(w,h)*.23));
-   let best=null, bestScore=Infinity;
-   for(const [dx,dy] of dirs){
-     let x=Math.max(margin,Math.min(w-margin,ax+dx*distance));
-     let y=Math.max(margin,Math.min(h-margin,ay+dy*distance));
-     const overlap=placed.reduce((sum,p)=>{
-       const ox=Math.max(0, radius*2+gap-Math.abs(x-p.x));
-       const oy=Math.max(0, radius*2+gap-Math.abs(y-p.y));
-       return sum+(ox>0&&oy>0?ox*oy:0);
-     },0);
-     const preferredCost=Math.hypot(x-preferred[0],y-preferred[1]);
-     const anchorCost=Math.hypot(x-ax,y-ay)<48?1000:0;
-     const score=overlap*20+preferredCost+anchorCost;
-     if(score<bestScore){bestScore=score;best={x,y};}
-   }
-   // Jika semua sisi padat, tetap pilih posisi dengan tabrakan paling kecil.
-   const lx=best?.x ?? Math.max(margin,Math.min(w-margin,preferred[0]));
-   const ly=best?.y ?? Math.max(margin,Math.min(h-margin,preferred[1]));
-   placed.push({x:lx,y:ly});
-   button.style.display=labelsVisible?"grid":"none";
-   button.style.left=lx+"px"; button.style.top=ly+"px";
+   const x=projected.canvasPosition.x, y=projected.canvasPosition.y;
+   button.style.display=labelsVisible && x>=-20 && x<=w+20 && y>=-20 && y<=h+20 ? "grid":"none";
+   button.style.left=x+"px";
+   button.style.top=y+"px";
    button.dataset.active=String(index===selected);
-   if(labelsVisible){
-     const dx=lx-ax,dy=ly-ay,len=Math.hypot(dx,dy)||1;
-     const ex=lx-dx/len*radius, ey=ly-dy/len*radius;
-     const line=document.createElementNS(ns,"line");
-     line.setAttribute("x1",ax);line.setAttribute("y1",ay);
-     line.setAttribute("x2",ex);line.setAttribute("y2",ey);svg.appendChild(line);
-     const dot=document.createElementNS(ns,"circle");
-     dot.setAttribute("cx",ax);dot.setAttribute("cy",ay);dot.setAttribute("r","3.2");svg.appendChild(dot);
-   }
  });
- svg.classList.toggle("hidden",!labelsVisible); holder.classList.toggle("hidden",!labelsVisible);
+ holder.classList.toggle("hidden",!labelsVisible);
 }
-
+function zoomToComponent(index){
+ showComponent(index);
+ const p=pump.positions[index];
+ const xyz=p;
+ viewer.cameraTarget=xyz.map(v=>Number(v).toFixed(4)+"m").join(" ");
+ try{
+   const orbit=viewer.getCameraOrbit();
+   const radius=Math.max(0.35,Math.min(1.15,orbit.radius*0.48));
+   viewer.cameraOrbit=`${orbit.theta}rad ${orbit.phi}rad ${radius}m`;
+   viewer.jumpCameraToGoal();
+ }catch(e){ viewer.cameraOrbit="0deg 70deg 0.8m"; }
+ scheduleCalloutUpdate();
+}
 function showComponent(index){
  const item = pump.components[index];
  selected = index;
@@ -388,7 +325,7 @@ function render(){
    const b=document.createElement("button");
    b.className="component";
    b.innerHTML=`<span class="number">${index+1}</span><span><strong>${item[0]}</strong><small>${item[1]}</small></span>`;
-   b.addEventListener("click",()=>{showComponent(index);if(calibrationMode)setCalibrationStatus(`Komponen ${index+1} dipilih. Sekarang ketuk permukaannya pada model 3D.`);});
+   b.addEventListener("click",()=>zoomToComponent(index));
    list.appendChild(b);
  });
  readCalibration();
@@ -397,10 +334,9 @@ function render(){
 }
 document.getElementById("toggleLabels").addEventListener("click",()=>{
  labelsVisible=!labelsVisible;
- viewer.querySelectorAll(".hotspot").forEach(el=>el.style.display="");
  scheduleCalloutUpdate();
  const b=document.getElementById("toggleLabels");
- b.textContent=labelsVisible?"Sembunyikan label":"Tampilkan label";
+ b.textContent=labelsVisible?"Sembunyikan nomor":"Tampilkan nomor";
  b.classList.toggle("active",labelsVisible);
 });
 document.getElementById("toggleRotate").addEventListener("click",e=>{
@@ -408,55 +344,10 @@ document.getElementById("toggleRotate").addEventListener("click",e=>{
  e.currentTarget.classList.toggle("active",viewer.hasAttribute("auto-rotate"));
 });
 document.getElementById("resetView").addEventListener("click",()=>{
+ viewer.cameraTarget="auto auto auto";
  viewer.cameraOrbit="0deg 70deg auto";
  viewer.fieldOfView="auto";
  viewer.jumpCameraToGoal();
-});
-
-const calibrationToggle=document.getElementById("calibrationToggle");
-calibrationToggle.addEventListener("click",()=>{
- calibrationMode=!calibrationMode;
- calibrationToggle.classList.toggle("calibrating",calibrationMode);
- calibrationToggle.textContent=calibrationMode?"Keluar mode kalibrasi":"Atur posisi nomor";
- document.getElementById("calibrationBox").classList.toggle("show",calibrationMode);
- document.getElementById("toggleRotate").disabled=calibrationMode;
- setCalibrationStatus(calibrationMode?`Mode aktif. Pilih komponen ${selected>=0?selected+1:""} dari daftar, lalu ketuk permukaannya.`:"Mode kalibrasi dimatikan.");
-});
-
-viewer.addEventListener("click",(event)=>{
- if(!calibrationMode || !pump || selected<0) return;
- if(event.composedPath().some(node=>node?.classList?.contains?.("hotspot") || node?.classList?.contains?.("callout-label"))) return;
- const rect=viewer.getBoundingClientRect();
- const hit=viewer.positionAndNormalFromPoint(event.clientX-rect.left,event.clientY-rect.top);
- if(!hit || !hit.position || !hit.normal){
-   setCalibrationStatus("Permukaan model tidak terdeteksi. Ketuk tepat pada bagian 3D, bukan area kosong.");
-   return;
- }
- const pos=[hit.position.x,hit.position.y,hit.position.z];
- const normal=[hit.normal.x,hit.normal.y,hit.normal.z];
- calibratedPositions[selected]={position:pos,normal};
- refreshHotspots();
- showComponent(selected);
- setCalibrationStatus(`Komponen ${selected+1} (${pump.components[selected][0]}) berhasil ditandai. Tekan Simpan posisi.`);
-});
-
-document.getElementById("saveCalibration").addEventListener("click",()=>{
- try{
-  localStorage.setItem(calibrationKey(),JSON.stringify(calibratedPositions));
-  setCalibrationStatus("Posisi berhasil disimpan di browser/perangkat ini.");
- }catch(e){setCalibrationStatus("Penyimpanan browser gagal. Gunakan Ekspor koordinat JSON.");}
-});
-document.getElementById("exportCalibration").addEventListener("click",()=>{
- const data={pump:pump.name,pumpIndex,components:pump.components.map((item,index)=>({number:index+1,name:item[0],...(currentPosition(index)||{})})),savedAt:new Date().toISOString()};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");a.href=url;a.download=`hotspot-pump-${pumpIndex+1}.json`;a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-});
-document.getElementById("resetCalibration").addEventListener("click",()=>{
- if(!confirm("Hapus semua posisi kalibrasi untuk pompa ini?")) return;
- calibratedPositions={};localStorage.removeItem(calibrationKey());refreshHotspots();
- setCalibrationStatus("Kalibrasi dihapus. Nomor kembali ke posisi perkiraan awal.");
 });
 
 viewer.addEventListener("load",()=>{scheduleCalloutUpdate();setTimeout(scheduleCalloutUpdate,120);});
