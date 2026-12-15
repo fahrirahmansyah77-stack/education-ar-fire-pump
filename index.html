@@ -55,28 +55,46 @@ body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 13px;
+  min-width: 0;
   font-size: 17px;
   font-weight: 800;
 }
 
-.brand-icon {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  background: var(--accent);
-  color: #07111d;
-  border-radius: 12px;
-  font-size: 22px;
+.institution-logos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.institution-logo {
+  display: block;
+  width: 43px;
+  height: 43px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 9px;
+  padding: 3px;
+}
+
+.logo-prodi {
+  width: 43px;
+  height: 43px;
+}
+
+.brand-title {
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .brand small {
   display: block;
-  margin-top: 3px;
+  margin-top: 4px;
   color: var(--muted);
   font-size: 10px;
   font-weight: normal;
+  white-space: normal;
 }
 
 .nav {
@@ -419,6 +437,32 @@ footer {
   }
 }
 
+@media (max-width: 700px) {
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .brand {
+    gap: 10px;
+  }
+
+  .institution-logo,
+  .logo-prodi {
+    width: 37px;
+    height: 37px;
+  }
+
+  .brand {
+    font-size: 15px;
+  }
+
+  .nav {
+    width: 100%;
+  }
+}
+
 /* HP KECIL */
 
 @media (max-width: 380px) {
@@ -443,8 +487,11 @@ footer {
 <header class="topbar">
 
   <div class="brand">
-    <div class="brand-icon">✚</div>
-    <div>
+    <div class="institution-logos" aria-label="Identitas institusi">
+      <img src="assets/images/logo-unj.webp" alt="Logo Universitas Negeri Jakarta" class="institution-logo logo-unj">
+      <img src="assets/images/logo-prodi.webp" alt="Logo Program Studi Fire Protection and Safety Engineering" class="institution-logo logo-prodi">
+    </div>
+    <div class="brand-title">
       AR FIRE PUMP
       <small>Media Pembelajaran Augmented Reality</small>
     </div>
@@ -702,11 +749,37 @@ footer {
 
 </main>
 
-<footer>
+<footer class="site-footer">
+  <div class="footer-identity">
+    <img src="assets/images/logo-unj.webp" alt="Logo Universitas Negeri Jakarta">
+    <img src="assets/images/logo-prodi.webp" alt="Logo Program Studi Fire Protection and Safety Engineering">
+  </div>
   <strong>AR FIRE PUMP</strong><br>
   Universitas Negeri Jakarta<br>
+  Program Studi Fire Protection and Safety Engineering<br>
   Media Pembelajaran Berbasis Augmented Reality
 </footer>
+
+<style>
+.site-footer {
+  text-align: center;
+}
+.footer-identity {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.footer-identity img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 10px;
+  padding: 4px;
+}
+</style>
 
 </body>
 </html>

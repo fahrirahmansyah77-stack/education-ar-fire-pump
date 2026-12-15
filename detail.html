@@ -69,7 +69,35 @@ button{font:inherit}
 </style>
 </head>
 <body>
-<header>AR FIRE PUMP | MEDIA PEMBELAJARAN</header>
+<header class="detail-header">
+  <span class="detail-logos">
+    <img src="assets/images/logo-unj.webp" alt="Logo UNJ">
+    <img src="assets/images/logo-prodi.webp" alt="Logo Program Studi">
+  </span>
+  <span>AR FIRE PUMP | MEDIA PEMBELAJARAN</span>
+</header>
+<style>
+.detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.detail-logos {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.detail-logos img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 7px;
+  padding: 2px;
+}
+</style>
 <main>
 <a class="back" href="ar.html">← Kembali ke Scanner</a>
 <h1 id="pumpName">Memuat Fire Pump...</h1>
