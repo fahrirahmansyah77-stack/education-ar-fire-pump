@@ -27,7 +27,7 @@ model-viewer{display:block;width:100%;height:430px;background:#e9eef4;--poster-c
 .callout-lines line{stroke:#26314a;stroke-width:1.7;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .callout-lines circle{fill:#26314a}
 .callout-labels{z-index:4}
-.callout-label{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:1.5px solid #26314a;background:#fff;color:#26314a;font-family:Georgia,serif;font-size:17px;line-height:1;display:grid;place-items:center;padding:0;box-shadow:0 1px 3px #0002;pointer-events:auto;cursor:pointer}
+.callout-label{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2px solid #26314a;background:#fff;color:#26314a;font-family:Georgia,serif;font-size:18px;line-height:1;display:grid;place-items:center;padding:0;box-shadow:0 2px 5px #0003;pointer-events:auto;cursor:pointer;z-index:1}
 .callout-label[data-active="true"]{background:#dcefff;border:2px solid #0875b7;color:#075985;box-shadow:0 0 0 3px #fff}
 .callout-label:focus-visible{outline:3px solid #0875b7;outline-offset:2px}
 .callout-labels.hidden,.callout-lines.hidden{display:none}
@@ -107,7 +107,7 @@ button{font:inherit}
     </div>
     <div class="calibration-box" id="calibrationBox">
       <strong>MODE KALIBRASI PENOMORAN</strong>
-      <p>Pilih komponen dari daftar di samping, lalu ketuk tepat pada permukaan komponen di model 3D. Putar atau perbesar model terlebih dahulu bila perlu. Posisi tersimpan di browser ini.</p>
+      <p>Pilih komponen dari daftar di samping, lalu ketuk tepat pada permukaan komponen di model 3D. Putar atau perbesar model terlebih dahulu bila perlu. Posisi tersimpan di browser ini. Pilih nama komponen dari daftar, lalu ketuk permukaan modelnya. Pastikan yang disentuh adalah model, bukan latar.</p>
       <div class="calibration-status" id="calibrationStatus">Pilih komponen yang ingin diatur.</div>
       <div class="viewer-controls">
         <button class="control" id="saveCalibration">Simpan posisi</button>
@@ -265,7 +265,7 @@ function readCalibration(){
 }
 function currentPosition(index){
  const saved = calibratedPositions[index];
- return saved && Array.isArray(saved.position) ? saved : null;
+ return saved && Array.isArray(saved.position) && saved.position.length===3 ? saved : null;
 }
 function setCalibrationStatus(message){
  document.getElementById("calibrationStatus").textContent=message;
@@ -314,38 +314,52 @@ function updateCallouts(){
  if(!pump || !viewer.loaded) return;
  const svg=document.getElementById("calloutLines");
  const holder=document.getElementById("calloutLabels");
- svg.setAttribute("viewBox",`0 0 ${viewer.clientWidth} ${viewer.clientHeight}`);
- svg.setAttribute("width",viewer.clientWidth);
- svg.setAttribute("height",viewer.clientHeight);
- svg.innerHTML="";
- const ns="http://www.w3.org/2000/svg";
- const buttons=[...holder.querySelectorAll(".callout-label")];
+ const w=viewer.clientWidth, h=viewer.clientHeight;
+ svg.setAttribute("viewBox",`0 0 ${w} ${h}`);
+ svg.setAttribute("width",w); svg.setAttribute("height",h); svg.innerHTML="";
+ const ns="http://www.w3.org/2000/svg", buttons=[...holder.querySelectorAll(".callout-label")];
+ const placed=[]; const radius=19, margin=radius+5, gap=5;
+ // Susun label secara dinamis agar lingkaran tidak saling menimpa.
  buttons.forEach((button,index)=>{
    const projected=viewer.queryHotspot("hotspot-"+(index+1));
-   if(!projected || !projected.canvasPosition || projected.facingCamera===false){
-     button.style.display="none";return;
+   if(!projected || !projected.canvasPosition || projected.facingCamera===false){button.style.display="none";return;}
+   const ax=projected.canvasPosition.x, ay=projected.canvasPosition.y;
+   const pref=pump.callouts?.[index] || [.18,.18];
+   const preferred=[ax+pref[0]*w, ay+pref[1]*h];
+   const dirs=[[1,0],[-1,0],[0,-1],[0,1],[.8,-.8],[-.8,-.8],[.8,.8],[-.8,.8]];
+   const distance=Math.max(58,Math.min(105,Math.min(w,h)*.23));
+   let best=null, bestScore=Infinity;
+   for(const [dx,dy] of dirs){
+     let x=Math.max(margin,Math.min(w-margin,ax+dx*distance));
+     let y=Math.max(margin,Math.min(h-margin,ay+dy*distance));
+     const overlap=placed.reduce((sum,p)=>{
+       const ox=Math.max(0, radius*2+gap-Math.abs(x-p.x));
+       const oy=Math.max(0, radius*2+gap-Math.abs(y-p.y));
+       return sum+(ox>0&&oy>0?ox*oy:0);
+     },0);
+     const preferredCost=Math.hypot(x-preferred[0],y-preferred[1]);
+     const anchorCost=Math.hypot(x-ax,y-ay)<48?1000:0;
+     const score=overlap*20+preferredCost+anchorCost;
+     if(score<bestScore){bestScore=score;best={x,y};}
    }
-   const anchorX=projected.canvasPosition.x;
-   const anchorY=projected.canvasPosition.y;
-   const offset=pump.callouts?.[index] || [0.18,0.18];
-   const labelX=Math.max(18,Math.min(viewer.clientWidth-18,anchorX+offset[0]*viewer.clientWidth));
-   const labelY=Math.max(18,Math.min(viewer.clientHeight-18,anchorY+offset[1]*viewer.clientHeight));
+   // Jika semua sisi padat, tetap pilih posisi dengan tabrakan paling kecil.
+   const lx=best?.x ?? Math.max(margin,Math.min(w-margin,preferred[0]));
+   const ly=best?.y ?? Math.max(margin,Math.min(h-margin,preferred[1]));
+   placed.push({x:lx,y:ly});
    button.style.display=labelsVisible?"grid":"none";
-   button.style.left=labelX+"px";
-   button.style.top=labelY+"px";
+   button.style.left=lx+"px"; button.style.top=ly+"px";
    button.dataset.active=String(index===selected);
    if(labelsVisible){
+     const dx=lx-ax,dy=ly-ay,len=Math.hypot(dx,dy)||1;
+     const ex=lx-dx/len*radius, ey=ly-dy/len*radius;
      const line=document.createElementNS(ns,"line");
-     line.setAttribute("x1",anchorX);line.setAttribute("y1",anchorY);
-     line.setAttribute("x2",labelX);line.setAttribute("y2",labelY);
-     svg.appendChild(line);
+     line.setAttribute("x1",ax);line.setAttribute("y1",ay);
+     line.setAttribute("x2",ex);line.setAttribute("y2",ey);svg.appendChild(line);
      const dot=document.createElementNS(ns,"circle");
-     dot.setAttribute("cx",anchorX);dot.setAttribute("cy",anchorY);dot.setAttribute("r","2.6");
-     svg.appendChild(dot);
+     dot.setAttribute("cx",ax);dot.setAttribute("cy",ay);dot.setAttribute("r","3.2");svg.appendChild(dot);
    }
  });
- svg.classList.toggle("hidden",!labelsVisible);
- holder.classList.toggle("hidden",!labelsVisible);
+ svg.classList.toggle("hidden",!labelsVisible); holder.classList.toggle("hidden",!labelsVisible);
 }
 
 function showComponent(index){
@@ -412,6 +426,7 @@ calibrationToggle.addEventListener("click",()=>{
 viewer.addEventListener("click",(event)=>{
  if(!calibrationMode || !pump || selected<0) return;
  if(event.composedPath().some(node=>node?.classList?.contains?.("hotspot") || node?.classList?.contains?.("callout-label"))) return;
+ const rect=viewer.getBoundingClientRect();
  const hit=viewer.positionAndNormalFromPoint(event.clientX-rect.left,event.clientY-rect.top);
  if(!hit || !hit.position || !hit.normal){
    setCalibrationStatus("Permukaan model tidak terdeteksi. Ketuk tepat pada bagian 3D, bukan area kosong.");
@@ -446,6 +461,7 @@ document.getElementById("resetCalibration").addEventListener("click",()=>{
 
 viewer.addEventListener("load",()=>{scheduleCalloutUpdate();setTimeout(scheduleCalloutUpdate,120);});
 viewer.addEventListener("camera-change",scheduleCalloutUpdate);
+viewer.addEventListener("model-visibility",scheduleCalloutUpdate);
 if("ResizeObserver" in window){new ResizeObserver(scheduleCalloutUpdate).observe(viewer);}
 window.addEventListener("resize",scheduleCalloutUpdate);
 
