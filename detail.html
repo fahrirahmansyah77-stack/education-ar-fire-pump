@@ -259,15 +259,15 @@ function zoomToComponent(index){
    const dims=viewer.getDimensions();
    const maxDim=Math.max(dims.x||0,dims.y||0,dims.z||0,1);
    // Close-up framing: focus the selected component rather than the whole pump.
-   const radius=Math.max(0.14,Math.min(0.34,maxDim*0.12));
+   const radius=Math.max(0.075,Math.min(0.18,maxDim*0.055));
    viewer.cameraTarget=target;
    viewer.cameraOrbit=`${orbit.theta}rad ${orbit.phi}rad ${radius}m`;
-   viewer.fieldOfView="28deg";
+   viewer.fieldOfView="18deg";
    viewer.jumpCameraToGoal();
  }catch(error){
    viewer.cameraTarget=target;
-   viewer.cameraOrbit="0deg 70deg 0.22m";
-   viewer.fieldOfView="28deg";
+   viewer.cameraOrbit="0deg 70deg 0.10m";
+   viewer.fieldOfView="18deg";
  }
 }
 
