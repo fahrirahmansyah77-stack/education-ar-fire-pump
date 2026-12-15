@@ -20,8 +20,17 @@ h1{font-size:clamp(23px,4vw,34px);margin:4px 0 8px;overflow-wrap:anywhere}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;min-width:0;width:100%}
 .viewer-wrap{background:#e9eef4;border-radius:16px;overflow:hidden;position:relative;width:100%}
 model-viewer{display:block;width:100%;height:430px;background:#e9eef4;--poster-color:#e9eef4}
-.hotspot{border:0;border-radius:50%;width:30px;height:30px;background:#c62828;color:white;font-weight:800;font-size:13px;box-shadow:0 2px 9px #0008;cursor:pointer;transform:translate(-50%,-50%);padding:0}
-.hotspot[data-active="true"]{background:#0b75b7;outline:3px solid white}
+/* Titik jangkar hotspot tidak ditampilkan; nomor dan garis digambar pada overlay. */
+.hotspot{width:2px;height:2px;min-width:2px;min-height:2px;padding:0;border:0;opacity:0;pointer-events:none;transform:translate(-50%,-50%)}
+.callout-lines,.callout-labels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.callout-lines{z-index:3;overflow:visible}
+.callout-lines line{stroke:#26314a;stroke-width:1.7;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.callout-lines circle{fill:#26314a}
+.callout-labels{z-index:4}
+.callout-label{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:1.5px solid #26314a;background:#fff;color:#26314a;font-family:Georgia,serif;font-size:17px;line-height:1;display:grid;place-items:center;padding:0;box-shadow:0 1px 3px #0002;pointer-events:auto;cursor:pointer}
+.callout-label[data-active="true"]{background:#dcefff;border:2px solid #0875b7;color:#075985;box-shadow:0 0 0 3px #fff}
+.callout-label:focus-visible{outline:3px solid #0875b7;outline-offset:2px}
+.callout-labels.hidden,.callout-lines.hidden{display:none}
 .calibration-box{display:none;margin-top:12px;padding:13px;border:1px solid #5b789e;background:#10283d;border-radius:12px}
 .calibration-box.show{display:block}.calibration-box p{font-size:13px;line-height:1.55;color:var(--muted);margin:7px 0 10px}
 .calibration-status{font-size:13px;color:var(--cyan);font-weight:700;margin-top:8px}
@@ -85,6 +94,8 @@ button{font:inherit}
         alt="Model 3D fire pump">
         <button class="hotspot" slot="hotspot-1" data-position="-1.15m 1.28m 0.52m" data-normal="0 0 1" data-component="0">1</button>
       </model-viewer>
+      <svg id="calloutLines" class="callout-lines" aria-hidden="true"></svg>
+      <div id="calloutLabels" class="callout-labels"></div>
     </div>
     <div class="viewer-controls">
       <button class="control active" id="toggleLabels">Sembunyikan label</button>
@@ -104,7 +115,7 @@ button{font:inherit}
         <button class="control" id="resetCalibration">Hapus hasil kalibrasi</button>
       </div>
     </div>
-    <p class="hint">Geser model untuk memutar, cubit dengan dua jari untuk memperbesar atau memperkecil. Ketuk nomor pada model atau pilih komponen dari daftar.</p>
+    <p class="hint">Nomor bergaya gambar teknik dihubungkan ke komponen dengan garis penunjuk. Geser model untuk memutar dan cubit untuk memperbesar. Ketuk nomor atau pilih komponen dari daftar.</p>
     <div class="selected-info" id="selectedInfo">
       <div class="tag">KOMPONEN TERPILIH</div>
       <div class="name">Pilih nomor komponen</div>
@@ -150,7 +161,8 @@ const pumps = [
  ["Pressure gauge","Menunjukkan tekanan air pada sisi keluaran pompa."],
  ["Rangka dasar / skid","Menopang dan menyatukan mesin, pompa, panel, serta perlengkapan pada satu rangka."]
  ],
- positions:[[-1.15,1.28,.52],[-1.48,.78,.52],[-.83,.67,.52],[-1.05,.20,.52],[.02,1.35,.52],[1.30,.68,.48],[1.35,.60,.52],[.52,.55,.52],[1.55,.94,.48],[0,.08,.45]]
+ positions:[[-1.15,1.28,.52],[-1.48,.78,.52],[-.83,.67,.52],[-1.05,.20,.52],[.02,1.35,.52],[1.30,.68,.48],[1.35,.60,.52],[.52,.55,.52],[1.55,.94,.48],[0,.08,.45]],
+ callouts:[[-.17,-.18],[-.22,-.05],[-.13,.12],[-.17,.22],[.00,-.23],[.19,-.20],[.23,-.05],[.12,.13],[.23,.18],[.00,.25]]
 },
 {
  name:"End Suction Fire Pump", code:"FP-04",
@@ -171,7 +183,8 @@ const pumps = [
  ["Base plate","Menopang dan menyatukan pompa dengan motor."],
  ["Eye bolt","Titik pengait untuk membantu proses pengangkatan motor."]
  ],
- positions:[[-.9,.5,.34],[-.48,.48,.35],[-.35,.86,.34],[-.5,.98,.34],[-.45,.75,.34],[.0,.48,.34],[.38,.5,.34],[.95,.55,.34],[1.2,.85,.34],[.2,.08,.34],[1.2,1.0,.34]]
+ positions:[[-.9,.5,.34],[-.48,.48,.35],[-.35,.86,.34],[-.5,.98,.34],[-.45,.75,.34],[.0,.48,.34],[.38,.5,.34],[.95,.55,.34],[1.2,.85,.34],[.2,.08,.34],[1.2,1.0,.34]],
+ callouts:[[-.23,0],[-.15,.18],[-.12,-.22],[-.20,-.30],[-.02,-.27],[.03,.22],[.18,.20],[.23,-.05],[.23,-.28],[.02,.30],[.15,-.36]]
 },
 {
  name:"Horizontal Split Case Fire Pump", code:"FP-01",
@@ -192,7 +205,8 @@ const pumps = [
  ["Base frame","Rangka dasar yang menopang dan menjaga keselarasan pompa dan motor."],
  ["Flexible joint","Mengurangi perpindahan getaran dari pompa ke jaringan pipa."]
  ],
- positions:[[1.2,1.45,.42],[.8,1.35,.42],[.15,1.25,.42],[-.15,.75,.42],[-1.1,.55,.42],[.28,.55,.42],[.95,.65,.42],[1.15,.95,.42],[1.0,1.55,.42],[.1,.08,.42],[-1.15,.65,.42]]
+ positions:[[1.2,1.45,.42],[.8,1.35,.42],[.15,1.25,.42],[-.15,.75,.42],[-1.1,.55,.42],[.28,.55,.42],[.95,.65,.42],[1.15,.95,.42],[1.0,1.55,.42],[.1,.08,.42],[-1.15,.65,.42]],
+ callouts:[[.23,-.28],[.15,-.36],[-.05,-.32],[-.20,-.18],[-.25,.02],[-.05,.20],[.20,.18],[.25,-.08],[.25,-.34],[.00,.32],[-.25,.20]]
 },
 {
  name:"Jockey Pump", code:"FP-05",
@@ -211,7 +225,8 @@ const pumps = [
  ["Elbow dan flange","Mengubah arah aliran dan menghubungkan pompa dengan jaringan pipa."],
  ["Base plate","Menopang pompa agar berdiri stabil."]
  ],
- positions:[[0,1.32,.22],[.18,1.15,.22],[0,.62,.22],[.28,.82,.22],[-.22,.82,.22],[.20,.90,.22],[.2,.32,.22],[-.2,.25,.22],[0,.05,.22]]
+ positions:[[0,1.32,.22],[.18,1.15,.22],[0,.62,.22],[.28,.82,.22],[-.22,.82,.22],[.20,.90,.22],[.2,.32,.22],[-.2,.25,.22],[0,.05,.22]],
+ callouts:[[-.20,-.24],[.18,-.25],[.22,.02],[.25,-.10],[-.23,-.10],[.25,-.28],[.22,.16],[-.22,.20],[.00,.30]]
 },
 {
  name:"Vertical Turbine Fire Pump", code:"FP-03",
@@ -229,7 +244,8 @@ const pumps = [
  ["Strainer","Menyaring benda asing agar tidak masuk ke bagian impeller."],
  ["Kaki penyangga","Menopang pompa agar berdiri tegak dan stabil."]
  ],
- positions:[[.35,3.85,.35],[.95,3.1,.35],[.75,3.45,.35],[1.05,2.95,.35],[1.15,2.75,.35],[.35,1.65,.35],[.35,.25,.35],[.85,.10,.35]]
+ positions:[[.35,3.85,.35],[.95,3.1,.35],[.75,3.45,.35],[1.05,2.95,.35],[1.15,2.75,.35],[.35,1.65,.35],[.35,.25,.35],[.85,.10,.35]],
+ callouts:[[-.18,-.22],[.20,-.18],[.24,-.30],[.25,-.06],[.25,.10],[.20,.08],[-.18,.18],[.18,.28]]
 }
 ];
 
@@ -260,17 +276,76 @@ function refreshHotspots(){
    const saved=currentPosition(index);
    const pos=saved ? saved.position : pump.positions[index];
    const normal=saved ? saved.normal : [0,0,1];
-   const button=document.createElement("button");
-   button.className="hotspot";
-   button.slot="hotspot-"+(index+1);
-   button.dataset.position=pos.map(v=>Number(v).toFixed(4)+"m").join(" ");
-   button.dataset.normal=normal.map(v=>Number(v).toFixed(4)).join(" ");
-   button.dataset.component=index;
-   button.textContent=index+1;
-   button.addEventListener("click",()=>showComponent(index));
-   viewer.appendChild(button);
+   const anchor=document.createElement("button");
+   anchor.className="hotspot";
+   anchor.slot="hotspot-"+(index+1);
+   anchor.dataset.position=pos.map(v=>Number(v).toFixed(4)+"m").join(" ");
+   anchor.dataset.normal=normal.map(v=>Number(v).toFixed(4)).join(" ");
+   anchor.dataset.component=index;
+   anchor.setAttribute("aria-hidden","true");
+   anchor.tabIndex=-1;
+   viewer.appendChild(anchor);
  });
- viewer.querySelectorAll(".hotspot").forEach((el,i)=>el.style.display=labelsVisible?"":"none");
+ renderCallouts();
+ scheduleCalloutUpdate();
+}
+
+let calloutFrame=0;
+function scheduleCalloutUpdate(){
+ if(calloutFrame) cancelAnimationFrame(calloutFrame);
+ calloutFrame=requestAnimationFrame(()=>{calloutFrame=0;updateCallouts();});
+}
+function renderCallouts(){
+ const holder=document.getElementById("calloutLabels");
+ holder.innerHTML="";
+ pump.components.forEach((item,index)=>{
+   const button=document.createElement("button");
+   button.className="callout-label";
+   button.type="button";
+   button.textContent=String(index+1);
+   button.dataset.component=index;
+   button.setAttribute("aria-label",`Komponen ${index+1}: ${item[0]}`);
+   button.addEventListener("click",()=>showComponent(index));
+   holder.appendChild(button);
+ });
+ updateCallouts();
+}
+function updateCallouts(){
+ if(!pump || !viewer.loaded) return;
+ const svg=document.getElementById("calloutLines");
+ const holder=document.getElementById("calloutLabels");
+ svg.setAttribute("viewBox",`0 0 ${viewer.clientWidth} ${viewer.clientHeight}`);
+ svg.setAttribute("width",viewer.clientWidth);
+ svg.setAttribute("height",viewer.clientHeight);
+ svg.innerHTML="";
+ const ns="http://www.w3.org/2000/svg";
+ const buttons=[...holder.querySelectorAll(".callout-label")];
+ buttons.forEach((button,index)=>{
+   const projected=viewer.queryHotspot("hotspot-"+(index+1));
+   if(!projected || !projected.canvasPosition || projected.facingCamera===false){
+     button.style.display="none";return;
+   }
+   const anchorX=projected.canvasPosition.x;
+   const anchorY=projected.canvasPosition.y;
+   const offset=pump.callouts?.[index] || [0.18,0.18];
+   const labelX=Math.max(18,Math.min(viewer.clientWidth-18,anchorX+offset[0]*viewer.clientWidth));
+   const labelY=Math.max(18,Math.min(viewer.clientHeight-18,anchorY+offset[1]*viewer.clientHeight));
+   button.style.display=labelsVisible?"grid":"none";
+   button.style.left=labelX+"px";
+   button.style.top=labelY+"px";
+   button.dataset.active=String(index===selected);
+   if(labelsVisible){
+     const line=document.createElementNS(ns,"line");
+     line.setAttribute("x1",anchorX);line.setAttribute("y1",anchorY);
+     line.setAttribute("x2",labelX);line.setAttribute("y2",labelY);
+     svg.appendChild(line);
+     const dot=document.createElementNS(ns,"circle");
+     dot.setAttribute("cx",anchorX);dot.setAttribute("cy",anchorY);dot.setAttribute("r","2.6");
+     svg.appendChild(dot);
+   }
+ });
+ svg.classList.toggle("hidden",!labelsVisible);
+ holder.classList.toggle("hidden",!labelsVisible);
 }
 
 function showComponent(index){
@@ -278,6 +353,7 @@ function showComponent(index){
  selected = index;
  document.querySelectorAll(".component").forEach((el,i)=>el.classList.toggle("selected",i===index));
  document.querySelectorAll(".hotspot").forEach((el,i)=>el.dataset.active = String(i===index));
+ document.querySelectorAll(".callout-label").forEach((el,i)=>el.dataset.active = String(i===index));
  document.getElementById("selectedInfo").innerHTML =
  `<div class="tag">KOMPONEN ${String(index+1).padStart(2,"0")}</div>
   <div class="name">${item[0]}</div><p>${item[1]}</p>`;
@@ -307,7 +383,8 @@ function render(){
 }
 document.getElementById("toggleLabels").addEventListener("click",()=>{
  labelsVisible=!labelsVisible;
- viewer.querySelectorAll(".hotspot").forEach(el=>el.style.display=labelsVisible?"":"none");
+ viewer.querySelectorAll(".hotspot").forEach(el=>el.style.display="");
+ scheduleCalloutUpdate();
  const b=document.getElementById("toggleLabels");
  b.textContent=labelsVisible?"Sembunyikan label":"Tampilkan label";
  b.classList.toggle("active",labelsVisible);
@@ -334,8 +411,7 @@ calibrationToggle.addEventListener("click",()=>{
 
 viewer.addEventListener("click",(event)=>{
  if(!calibrationMode || !pump || selected<0) return;
- if(event.composedPath().some(node=>node?.classList?.contains?.("hotspot"))) return;
- const rect=viewer.getBoundingClientRect();
+ if(event.composedPath().some(node=>node?.classList?.contains?.("hotspot") || node?.classList?.contains?.("callout-label"))) return;
  const hit=viewer.positionAndNormalFromPoint(event.clientX-rect.left,event.clientY-rect.top);
  if(!hit || !hit.position || !hit.normal){
    setCalibrationStatus("Permukaan model tidak terdeteksi. Ketuk tepat pada bagian 3D, bukan area kosong.");
@@ -367,6 +443,12 @@ document.getElementById("resetCalibration").addEventListener("click",()=>{
  calibratedPositions={};localStorage.removeItem(calibrationKey());refreshHotspots();
  setCalibrationStatus("Kalibrasi dihapus. Nomor kembali ke posisi perkiraan awal.");
 });
+
+viewer.addEventListener("load",()=>{scheduleCalloutUpdate();setTimeout(scheduleCalloutUpdate,120);});
+viewer.addEventListener("camera-change",scheduleCalloutUpdate);
+if("ResizeObserver" in window){new ResizeObserver(scheduleCalloutUpdate).observe(viewer);}
+window.addEventListener("resize",scheduleCalloutUpdate);
+
 if(pump){render();}
 else{
  document.getElementById("pumpName").textContent="Pompa tidak ditemukan";
