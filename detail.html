@@ -20,24 +20,6 @@ h1{font-size:clamp(23px,4vw,34px);margin:4px 0 8px;overflow-wrap:anywhere}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;min-width:0;width:100%}
 .viewer-wrap{background:#e9eef4;border-radius:16px;overflow:hidden;position:relative;width:100%}
 model-viewer{display:block;width:100%;height:430px;background:#e9eef4;--poster-color:#e9eef4}
-/* Nomor bulat langsung berada pada titik komponen 3D; tanpa garis penunjuk. */
-.hotspot{width:2px;height:2px;min-width:2px;min-height:2px;padding:0;border:0;opacity:0;pointer-events:none;transform:translate(-50%,-50%)}
-.callout-labels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
-.callout-label{position:absolute;transform:translate(-50%,-50%);width:15px;height:15px;min-width:15px;min-height:15px;border-radius:50%;border:1px solid #26314a;background:#c62828;color:#fff;font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:9px;line-height:1;display:grid;place-items:center;padding:0;box-shadow:0 1px 2px #0007;pointer-events:auto;cursor:pointer;z-index:5}
-.callout-label[data-active="true"]{background:#0875b7;border:1px solid #fff;color:#fff;box-shadow:0 0 0 1px #0875b7}
-.callout-label:focus-visible{outline:3px solid #0875b7;outline-offset:2px}
-.callout-labels.hidden{display:none}
-/* Pastikan overlay hanya berisi angka bulat: tanpa SVG, garis, atau pseudo-element penghubung. */
-#calloutLabels svg,
-#calloutLabels line,
-#calloutLabels path,
-#calloutLabels polyline,
-#calloutLabels .leader-line,
-#calloutLabels .callout-line{display:none!important}
-.callout-label::before,
-.callout-label::after{content:none!important;display:none!important}
-/* Jangan memakai display:none pada hotspot: model-viewer tetap perlu menghitung posisi 3D-nya. */
-model-viewer .hotspot{display:block!important;opacity:0!important;pointer-events:none!important}
 #calloutLabels .callout-label{border-radius:50%!important;white-space:nowrap!important;text-indent:0!important}
 #calloutLabels .callout-label::before,#calloutLabels .callout-label::after{content:none!important}
 
@@ -55,8 +37,8 @@ button{font:inherit}
 .spec small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
 .spec strong{font-size:13px;overflow-wrap:anywhere}
 .section-title{font-size:18px;margin:20px 0 12px}
-.component-list{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
-.component{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;min-width:0;padding:11px;background:#101b2e;border:1px solid #2a3a57;border-radius:12px;color:var(--text);cursor:pointer}
+.component-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin-top:12px}
+.component{display:flex;align-items:center;gap:9px;text-align:left;width:100%;min-width:0;padding:10px;background:#101b2e;border:1px solid #2a3a57;border-radius:12px;color:var(--text);cursor:pointer}
 .component.selected{border-color:var(--cyan);background:#1a3550}
 .number{flex:0 0 23px;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#c62828;color:#fff;font-weight:800;font-size:11px}
 .component strong{display:block;font-size:13px;margin:1px 0 3px;overflow-wrap:anywhere}
@@ -81,7 +63,7 @@ button{font:inherit}
   .back{margin-bottom:16px;padding:11px 14px;font-size:14px}
   .viewer-controls .control{flex:1 1 auto;font-size:12px;padding:10px 8px}
   .component{padding:9px;gap:8px}
-  .callout-label{width:13px;height:13px;min-width:13px;min-height:13px;font-size:8px}
+  .component-list{grid-template-columns:1fr}
   .number{flex-basis:22px;width:22px;height:22px;font-size:10px}
 }
 </style>
@@ -99,16 +81,15 @@ button{font:inherit}
       <model-viewer id="pumpModel" camera-controls touch-action="pan-y" shadow-intensity="1"
         exposure="1" camera-orbit="0deg 70deg auto" interaction-prompt="auto" camera-target="auto auto auto"
         alt="Model 3D fire pump">
-        <button class="hotspot" slot="hotspot-1" data-position="-1.15m 1.28m 0.52m" data-normal="0 0 1" data-component="0">1</button>
-      </model-viewer>
-      <div id="calloutLabels" class="callout-labels"></div>
+            </model-viewer>
     </div>
     <div class="viewer-controls">
-      <button class="control active" id="toggleLabels">Sembunyikan nomor</button>
       <button class="control" id="toggleRotate">Putar otomatis</button>
       <button class="control" id="resetView">Atur ulang kamera</button>
     </div>
-    <p class="hint">Nomor kecil ditempatkan pada titik komponen di model. Ketuk nomor untuk menyorot dan memperbesar komponen; pilih nama di daftar untuk fungsi lengkap. Geser model untuk melihat sisi lainnya.</p>
+    <p class="hint">Pilih nomor komponen pada daftar di bawah model untuk langsung memusatkan kamera dan memperbesar bagian tersebut. Tidak ada nomor atau label yang menutupi model 3D.</p>
+    <h2 class="section-title">Pilih Komponen untuk Zoom</h2>
+    <div class="component-list" id="componentList"></div>
     <div class="selected-info" id="selectedInfo">
       <div class="tag">KOMPONEN TERPILIH</div>
       <div class="name">Pilih nomor komponen</div>
@@ -128,8 +109,6 @@ button{font:inherit}
         <div class="spec"><small>Kode</small><strong id="pumpCode">-</strong></div>
       </div>
     </div>
-    <h2 class="section-title">Bagian-bagian Pompa</h2>
-    <div class="component-list" id="componentList"></div>
   </aside>
 </div>
 </main>
@@ -258,84 +237,40 @@ const pumpIndex = Number(params.get("pump"));
 const pump = Number.isInteger(pumpIndex) && pumps[pumpIndex] ? pumps[pumpIndex] : null;
 const viewer = document.getElementById("pumpModel");
 const list = document.getElementById("componentList");
-let labelsVisible = true;
 let selected = -1;
-function refreshHotspots(){
- viewer.querySelectorAll(".hotspot").forEach(el=>el.remove());
- pump.components.forEach((item,index)=>{
-   const pos=pump.positions[index];
-   const anchor=document.createElement("button");
-   anchor.className="hotspot";
-   anchor.slot="hotspot-"+(index+1);
-   anchor.dataset.position=pos.map(v=>Number(v).toFixed(4)+"m").join(" ");
-   anchor.dataset.normal="0 0 1";
-   anchor.dataset.component=index;
-   anchor.setAttribute("aria-hidden","true");
-   anchor.tabIndex=-1;
-   viewer.appendChild(anchor);
- });
- renderCallouts();
- scheduleCalloutUpdate();
+
+function showComponent(index){
+ const item=pump.components[index];
+ if(!item) return;
+ selected=index;
+ document.querySelectorAll(".component").forEach((el,i)=>el.classList.toggle("selected",i===index));
+ document.getElementById("selectedInfo").innerHTML =
+  `<div class="tag">KOMPONEN ${String(index+1).padStart(2,"0")}</div>`+
+  `<div class="name">${item[0]}</div><p>${item[1]}</p>`;
 }
-let calloutFrame=0;
-function scheduleCalloutUpdate(){
- if(calloutFrame) cancelAnimationFrame(calloutFrame);
- calloutFrame=requestAnimationFrame(()=>{calloutFrame=0;updateCallouts();});
-}
-function renderCallouts(){
- const holder=document.getElementById("calloutLabels");
- holder.innerHTML="";
- pump.components.forEach((item,index)=>{
-   const button=document.createElement("button");
-   button.className="callout-label";
-   button.type="button";
-   button.textContent=String(index+1);
-   button.dataset.component=index;
-   button.setAttribute("aria-label",`Komponen ${index+1}: ${item[0]}. Ketuk untuk memperbesar.`);
-   button.addEventListener("click",()=>zoomToComponent(index));
-   holder.appendChild(button);
- });
- updateCallouts();
-}
-function updateCallouts(){
- if(!pump || !viewer.loaded) return;
- const holder=document.getElementById("calloutLabels");
- const w=viewer.clientWidth, h=viewer.clientHeight;
- const buttons=[...holder.querySelectorAll(".callout-label")];
- buttons.forEach((button,index)=>{
-   const projected=viewer.queryHotspot("hotspot-"+(index+1));
-   if(!projected || !projected.canvasPosition || projected.facingCamera===false){button.style.display="none";return;}
-   const x=projected.canvasPosition.x, y=projected.canvasPosition.y;
-   button.style.display=labelsVisible && x>=-20 && x<=w+20 && y>=-20 && y<=h+20 ? "grid":"none";
-   button.style.left=x+"px";
-   button.style.top=y+"px";
-   button.dataset.active=String(index===selected);
- });
- holder.classList.toggle("hidden",!labelsVisible);
-}
+
 function zoomToComponent(index){
- showComponent(index);
  const p=pump.positions[index];
- const xyz=p;
- viewer.cameraTarget=xyz.map(v=>Number(v).toFixed(4)+"m").join(" ");
+ if(!p || !viewer.loaded) return;
+ showComponent(index);
+ const target=p.map(v=>Number(v).toFixed(4)+"m").join(" ");
  try{
    const orbit=viewer.getCameraOrbit();
-   const radius=Math.max(0.48,Math.min(0.82,orbit.radius*0.30));
+   const dims=viewer.getDimensions();
+   const maxDim=Math.max(dims.x||0,dims.y||0,dims.z||0,1);
+   // Close-up framing: focus the selected component rather than the whole pump.
+   const radius=Math.max(0.14,Math.min(0.34,maxDim*0.12));
+   viewer.cameraTarget=target;
    viewer.cameraOrbit=`${orbit.theta}rad ${orbit.phi}rad ${radius}m`;
+   viewer.fieldOfView="28deg";
    viewer.jumpCameraToGoal();
- }catch(e){ viewer.cameraOrbit="0deg 70deg 0.8m"; }
- scheduleCalloutUpdate();
+ }catch(error){
+   viewer.cameraTarget=target;
+   viewer.cameraOrbit="0deg 70deg 0.22m";
+   viewer.fieldOfView="28deg";
+ }
 }
-function showComponent(index){
- const item = pump.components[index];
- selected = index;
- document.querySelectorAll(".component").forEach((el,i)=>el.classList.toggle("selected",i===index));
- document.querySelectorAll(".hotspot").forEach((el,i)=>el.dataset.active = String(i===index));
- document.querySelectorAll(".callout-label").forEach((el,i)=>el.dataset.active = String(i===index));
- document.getElementById("selectedInfo").innerHTML =
- `<div class="tag">KOMPONEN ${String(index+1).padStart(2,"0")}</div>
-  <div class="name">${item[0]}</div><p>${item[1]}</p>`;
-}
+
 function render(){
  document.getElementById("pumpName").textContent=pump.name;
  document.getElementById("pumpTitle").textContent=pump.name;
@@ -350,22 +285,14 @@ function render(){
  list.innerHTML="";
  pump.components.forEach((item,index)=>{
    const b=document.createElement("button");
+   b.type="button";
    b.className="component";
    b.innerHTML=`<span class="number">${index+1}</span><span><strong>${item[0]}</strong><small>${item[1]}</small></span>`;
    b.addEventListener("click",()=>zoomToComponent(index));
    list.appendChild(b);
  });
- readCalibration();
- refreshHotspots();
- if(pump.components.length) showComponent(0);
 }
-document.getElementById("toggleLabels").addEventListener("click",()=>{
- labelsVisible=!labelsVisible;
- scheduleCalloutUpdate();
- const b=document.getElementById("toggleLabels");
- b.textContent=labelsVisible?"Sembunyikan nomor":"Tampilkan nomor";
- b.classList.toggle("active",labelsVisible);
-});
+
 document.getElementById("toggleRotate").addEventListener("click",e=>{
  viewer.toggleAttribute("auto-rotate");
  e.currentTarget.classList.toggle("active",viewer.hasAttribute("auto-rotate"));
@@ -375,14 +302,14 @@ document.getElementById("resetView").addEventListener("click",()=>{
  viewer.cameraOrbit="0deg 70deg auto";
  viewer.fieldOfView="auto";
  viewer.jumpCameraToGoal();
+ document.querySelectorAll(".component").forEach(el=>el.classList.remove("selected"));
+ selected=-1;
+ document.getElementById("selectedInfo").innerHTML='<div class="tag">KOMPONEN TERPILIH</div><div class="name">Pilih nomor komponen</div><p>Nama dan fungsi komponen akan tampil di sini.</p>';
 });
 
-viewer.addEventListener("load",()=>{scheduleCalloutUpdate();setTimeout(scheduleCalloutUpdate,120);});
-viewer.addEventListener("camera-change",scheduleCalloutUpdate);
-viewer.addEventListener("model-visibility",scheduleCalloutUpdate);
-if("ResizeObserver" in window){new ResizeObserver(scheduleCalloutUpdate).observe(viewer);}
-window.addEventListener("resize",scheduleCalloutUpdate);
-
+viewer.addEventListener("load",()=>{
+ // Wait for the learner to choose a component from the numbered list.
+});
 if(pump){render();}
 else{
  document.getElementById("pumpName").textContent="Pompa tidak ditemukan";
