@@ -257,17 +257,19 @@ function zoomToComponent(index){
  try{
    const orbit=viewer.getCameraOrbit();
    const dims=viewer.getDimensions();
-   const maxDim=Math.max(dims.x||0,dims.y||0,dims.z||0,1);
-   // Close-up framing: focus the selected component rather than the whole pump.
-   const radius=Math.max(0.075,Math.min(0.18,maxDim*0.055));
+   const maxDim=Math.max(dims.x||0,dims.y||0,dims.z||0,0.1);
+   // Extreme close-up: move the camera much nearer to the selected component.
+   // Keep a small safety floor to reduce clipping on compact components.
+   const radius=Math.max(0.035,Math.min(0.085,maxDim*0.028));
    viewer.cameraTarget=target;
    viewer.cameraOrbit=`${orbit.theta}rad ${orbit.phi}rad ${radius}m`;
-   viewer.fieldOfView="18deg";
+   viewer.fieldOfView="12deg";
    viewer.jumpCameraToGoal();
  }catch(error){
    viewer.cameraTarget=target;
-   viewer.cameraOrbit="0deg 70deg 0.10m";
-   viewer.fieldOfView="18deg";
+   viewer.cameraOrbit="0deg 70deg 0.045m";
+   viewer.fieldOfView="12deg";
+   viewer.jumpCameraToGoal();
  }
 }
 
