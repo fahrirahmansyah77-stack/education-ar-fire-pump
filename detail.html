@@ -23,8 +23,8 @@ model-viewer{display:block;width:100%;height:430px;background:#e9eef4;--poster-c
 /* Nomor bulat langsung berada pada titik komponen 3D; tanpa garis penunjuk. */
 .hotspot{width:2px;height:2px;min-width:2px;min-height:2px;padding:0;border:0;opacity:0;pointer-events:none;transform:translate(-50%,-50%)}
 .callout-labels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
-.callout-label{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;min-width:26px;min-height:26px;border-radius:50%;border:1.5px solid #26314a;background:#fff;color:#26314a;font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:12px;line-height:1;display:grid;place-items:center;padding:0;box-shadow:0 1px 4px #0005;pointer-events:auto;cursor:pointer;z-index:1}
-.callout-label[data-active="true"]{background:#0875b7;border:1.5px solid #fff;color:#fff;box-shadow:0 0 0 2px #0875b7}
+.callout-label{position:absolute;transform:translate(-50%,-50%);width:15px;height:15px;min-width:15px;min-height:15px;border-radius:50%;border:1px solid #26314a;background:#c62828;color:#fff;font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:9px;line-height:1;display:grid;place-items:center;padding:0;box-shadow:0 1px 2px #0007;pointer-events:auto;cursor:pointer;z-index:5}
+.callout-label[data-active="true"]{background:#0875b7;border:1px solid #fff;color:#fff;box-shadow:0 0 0 1px #0875b7}
 .callout-label:focus-visible{outline:3px solid #0875b7;outline-offset:2px}
 .callout-labels.hidden{display:none}
 /* Pastikan overlay hanya berisi angka bulat: tanpa SVG, garis, atau pseudo-element penghubung. */
@@ -38,6 +38,8 @@ model-viewer{display:block;width:100%;height:430px;background:#e9eef4;--poster-c
 .callout-label::after{content:none!important;display:none!important}
 /* Jangan memakai display:none pada hotspot: model-viewer tetap perlu menghitung posisi 3D-nya. */
 model-viewer .hotspot{display:block!important;opacity:0!important;pointer-events:none!important}
+#calloutLabels .callout-label{border-radius:50%!important;white-space:nowrap!important;text-indent:0!important}
+#calloutLabels .callout-label::before,#calloutLabels .callout-label::after{content:none!important}
 
 .viewer-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 button{font:inherit}
@@ -79,7 +81,7 @@ button{font:inherit}
   .back{margin-bottom:16px;padding:11px 14px;font-size:14px}
   .viewer-controls .control{flex:1 1 auto;font-size:12px;padding:10px 8px}
   .component{padding:9px;gap:8px}
-  .callout-label{width:24px;height:24px;min-width:24px;min-height:24px;font-size:11px}
+  .callout-label{width:13px;height:13px;min-width:13px;min-height:13px;font-size:8px}
   .number{flex-basis:22px;width:22px;height:22px;font-size:10px}
 }
 </style>
@@ -178,17 +180,17 @@ const pumps = [
  // flange keluaran, rumah bearing, pelindung kopling, motor, terminal box,
  // base plate, dan eye bolt.
  positions:[
-  [-.65,.42,.18],   // 1 Flange hisap: muka flange depan
-  [-.24,.46,.25],   // 2 Casing volute: sisi depan casing
-  [-.096,.755,.116],// 3 Pressure gauge: muka dial
-  [-.29,.905,-.067],// 4 Katup air vent: sisi luar katup
-  [-.29,.82,.14],   // 5 Flange keluaran: area flange atas
-  [.06,.42,.115],   // 6 Rumah bearing: sisi depan
-  [.28,.42,.17],    // 7 Pelindung kopling: sisi luar
-  [.69,.42,.25],    // 8 Motor listrik: sisi depan
-  [.72,.45,.39],    // 9 Terminal box: muka penutup
-  [.20,.17,.255],   // 10 Base plate: sisi depan rangka
-  [.62,.72,.05]     // 11 Eye bolt: cincin angkat
+  [-.640,.420,.176], // 1 Flange hisap: bidang muka depan flange
+  [-.345,.445,.258], // 2 Casing volute: permukaan depan rumah pompa
+  [-.099,.755,.115], // 3 Pressure gauge: tepat di muka dial
+  [-.290,.905,-.067],// 4 Katup air vent: sisi belakang; muncul saat model diputar
+  [-.290,.813,.141], // 5 Flange keluaran: tepi depan flange atas
+  [.060,.420,.106],  // 6 Rumah bearing: permukaan depan bearing
+  [.280,.420,.169],  // 7 Pelindung kopling: permukaan depan pelindung
+  [.690,.420,.216],  // 8 Motor listrik: permukaan depan badan motor
+  [.720,.450,.340],  // 9 Terminal box: permukaan muka penutup
+  [-.200,.165,.252], // 10 Base plate: bibir depan pelat dasar
+  [.620,.720,.009]   // 11 Eye bolt: pusat cincin angkat
  ]
 },
 {
