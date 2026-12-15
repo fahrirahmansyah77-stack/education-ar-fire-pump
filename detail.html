@@ -16,13 +16,10 @@ main{width:min(1180px,100%);margin:auto;padding:22px 18px 50px}
 .back{display:inline-block;text-decoration:none;color:white;background:#263752;padding:13px 18px;border-radius:12px;margin:4px 0 20px}
 h1{font-size:clamp(23px,4vw,34px);margin:4px 0 8px;overflow-wrap:anywhere}
 .subtitle{color:var(--muted);line-height:1.6;margin:0 0 22px}
-.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:18px;align-items:start;width:100%}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;width:100%;max-width:920px;margin:0 auto}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;min-width:0;width:100%}
 .viewer-wrap{background:#e9eef4;border-radius:16px;overflow:hidden;position:relative;width:100%}
 model-viewer{display:block;width:100%;height:430px;background:#e9eef4;--poster-color:#e9eef4}
-#calloutLabels .callout-label{border-radius:50%!important;white-space:nowrap!important;text-indent:0!important}
-#calloutLabels .callout-label::before,#calloutLabels .callout-label::after{content:none!important}
-
 .viewer-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 button{font:inherit}
 .control{border:1px solid var(--line);background:#263752;color:white;padding:10px 13px;border-radius:10px;cursor:pointer}
@@ -37,10 +34,10 @@ button{font:inherit}
 .spec small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
 .spec strong{font-size:13px;overflow-wrap:anywhere}
 .section-title{font-size:18px;margin:20px 0 12px}
-.component-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin-top:12px}
-.component{display:flex;align-items:center;gap:9px;text-align:left;width:100%;min-width:0;padding:10px;background:#101b2e;border:1px solid #2a3a57;border-radius:12px;color:var(--text);cursor:pointer}
+.component-list{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
+.component{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;min-width:0;padding:11px;background:#101b2e;border:1px solid #2a3a57;border-radius:12px;color:var(--text);cursor:pointer}
 .component.selected{border-color:var(--cyan);background:#1a3550}
-.number{flex:0 0 23px;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#c62828;color:#fff;font-weight:800;font-size:11px}
+
 .component strong{display:block;font-size:13px;margin:1px 0 3px;overflow-wrap:anywhere}
 .component small{display:block;color:var(--muted);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
 .selected-info{border:1px solid #3b6384;background:#10283d;border-radius:14px;padding:14px;margin-top:14px;min-width:0}
@@ -63,69 +60,38 @@ button{font:inherit}
   .back{margin-bottom:16px;padding:11px 14px;font-size:14px}
   .viewer-controls .control{flex:1 1 auto;font-size:12px;padding:10px 8px}
   .component{padding:9px;gap:8px}
-  .component-list{grid-template-columns:1fr}
   .number{flex-basis:22px;width:22px;height:22px;font-size:10px}
 }
 </style>
 </head>
 <body>
-<header class="detail-header">
-  <span class="detail-logos">
-    <img src="assets/images/logo-unj.webp" alt="Logo UNJ">
-    <img src="assets/images/logo-prodi.webp" alt="Logo Program Studi">
-  </span>
-  <span>AR FIRE PUMP | MEDIA PEMBELAJARAN</span>
-</header>
-<style>
-.detail-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.detail-logos {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-.detail-logos img {
-  width: 34px;
-  height: 34px;
-  object-fit: contain;
-  background: #fff;
-  border-radius: 7px;
-  padding: 2px;
-}
-</style>
+<header>AR FIRE PUMP | MEDIA PEMBELAJARAN</header>
 <main>
 <a class="back" href="ar.html">← Kembali ke Scanner</a>
 <h1 id="pumpName">Memuat Fire Pump...</h1>
 <p class="subtitle" id="pumpDescription">Model 3D dan penjelasan komponen fire pump.</p>
 
 <div class="layout">
-  <section class="panel">
+  <section class="panel viewer-panel">
     <div class="viewer-wrap">
       <model-viewer id="pumpModel" camera-controls touch-action="pan-y" shadow-intensity="1"
-        exposure="1" camera-orbit="0deg 70deg auto" interaction-prompt="auto" camera-target="auto auto auto"
-        alt="Model 3D fire pump">
-            </model-viewer>
+        exposure="1" camera-orbit="0deg 70deg auto" interaction-prompt="auto"
+        camera-target="auto auto auto" alt="Model 3D fire pump">
+      </model-viewer>
     </div>
     <div class="viewer-controls">
       <button class="control" id="toggleRotate">Putar otomatis</button>
       <button class="control" id="resetView">Atur ulang kamera</button>
     </div>
-    <p class="hint">Pilih nomor komponen pada daftar di bawah model untuk langsung memusatkan kamera dan memperbesar bagian tersebut. Tidak ada nomor atau label yang menutupi model 3D.</p>
-    <h2 class="section-title">Pilih Komponen untuk Zoom</h2>
-    <div class="component-list" id="componentList"></div>
+    <p class="hint">Pilih nama komponen pada daftar di bawah. Kamera akan diarahkan ke bagian yang dipilih dan memperbesarnya. Geser model untuk melihat sisi lainnya.</p>
     <div class="selected-info" id="selectedInfo">
       <div class="tag">KOMPONEN TERPILIH</div>
-      <div class="name">Pilih nomor komponen</div>
-      <p>Nama dan fungsi komponen akan tampil di sini.</p>
+      <div class="name">Pilih nama komponen</div>
+      <p>Penjelasan komponen akan tampil di sini.</p>
     </div>
   </section>
 
-  <aside class="panel">
+  <section class="panel details-panel">
     <div class="info-card">
       <div class="tag">INFORMASI POMPA</div>
       <h2 id="pumpTitle">Fire Pump</h2>
@@ -137,7 +103,9 @@ button{font:inherit}
         <div class="spec"><small>Kode</small><strong id="pumpCode">-</strong></div>
       </div>
     </div>
-  </aside>
+    <h2 class="section-title">Bagian-bagian Pompa</h2>
+    <div class="component-list" id="componentList"></div>
+  </section>
 </div>
 </main>
 
@@ -147,139 +115,158 @@ const pumps = [
  name:"Diesel Engine Fire Pump", code:"FP-02",
  model:"assets/models/1.%20Diesel%20Engine%20Fire%20Pump.glb",
  description:"Pompa pemadam kebakaran yang digerakkan mesin diesel. Unit ini dapat tetap bekerja ketika pasokan listrik gedung mengalami gangguan.",
- function:"Mesin diesel memutar pompa untuk menyuplai air bertekanan ke jaringan proteksi kebakaran.",
- classification:"Pompa utama/cadangan", construction:"Unit diesel dan pompa sentrifugal", driver:"Mesin diesel",
+ function:"Berfungsi sebagai pompa cadangan atau pompa utama sesuai rancangan sistem. Mesin diesel memutar pompa untuk menyuplai air bertekanan ke jaringan proteksi kebakaran.",
+ classification:"Pompa cadangan", construction:"End Suction / Split Case", driver:"Mesin diesel",
  components:[
-  ["Baterai starter","Menyediakan daya listrik untuk menghidupkan mesin diesel."],
-  ["Radiator","Membantu membuang panas dari cairan pendingin mesin."],
-  ["Muffler / knalpot","Menyalurkan gas buang mesin dan membantu meredam suara."],
-  ["Dudukan baterai","Menopang baterai starter pada rangka unit."],
-  ["Panel kontrol diesel","Mengatur dan memantau kondisi kerja mesin diesel."],
-  ["Mesin diesel","Menghasilkan tenaga putar untuk menggerakkan pompa."],
-  ["Pompa kebakaran","Mengalirkan air dan menaikkan tekanannya untuk jaringan proteksi kebakaran."],
-  ["Panel / instrumen unit","Menampilkan dan mendukung pengoperasian sistem pompa."],
-  ["Sambungan keluaran pompa","Menyalurkan air bertekanan ke jaringan pipa."],
-  ["Pipa dan perlengkapan atas","Bagian perpipaan/perlengkapan pada rangkaian unit pompa."],
-  ["Base frame / skid","Menopang dan menyatukan mesin, pompa, serta perlengkapan."]
+ ["Exhaust / muffler","Menyalurkan gas buang mesin ke area pembuangan dan membantu meredam suara."],
+ ["Radiator","Membantu menjaga suhu mesin diesel agar tidak terlalu panas saat beroperasi."],
+ ["Mesin diesel","Menghasilkan tenaga putar untuk menggerakkan pompa tanpa bergantung pada listrik gedung."],
+ ["Baterai starter","Menyediakan daya listrik untuk menghidupkan mesin diesel."],
+ ["Panel kontrol diesel","Mengatur fungsi kontrol mesin dan menampilkan informasi kondisi pengoperasian."],
+ ["Tangki diesel","Menyimpan bahan bakar yang digunakan mesin diesel."],
+ ["Pompa (end suction)","Mengalirkan air dengan mengubah energi putar menjadi energi aliran dan tekanan."],
+ ["Kopling dan pelindung","Meneruskan putaran mesin ke pompa; pelindung menutup bagian kopling yang berputar."],
+ ["Pressure gauge","Menunjukkan tekanan air pada sisi keluaran pompa."],
+ ["Rangka dasar / skid","Menopang dan menyatukan mesin, pompa, panel, serta perlengkapan pada satu rangka."]
  ],
- // Titik fokus dipetakan dari tampilan acuan dan batas geometri GLB.
- positions:[
-  [-1.25,.91,.48],[-.82,1.20,.48],[-.62,1.48,.30],[-1.00,.55,.48],
-  [.08,1.28,.48],[-.05,.91,.55],[.48,.82,.48],[1.02,1.03,.42],
-  [1.40,.72,.35],[.72,1.48,.32],[.05,.18,.50]
- ],
- zoomRadius:[.48,.62,.42,.48,.55,.72,.70,.58,.48,.48,.95]
+ focus:[
+  [-.48,1.12,0,.55],   // Exhaust / muffler
+  [-1.42,.68,0,.62],   // Radiator
+  [-.78,.68,0,.82],    // Mesin diesel
+  [-.88,.27,.05,.52],  // Baterai starter
+  [0,1.12,0,.72],      // Panel kontrol diesel
+  [-1.02,.72,-.08,.55],// Tangki diesel
+  [1.18,.62,0,.72],    // Pompa
+  [.57,.58,0,.55],     // Kopling
+  [1.38,.88,.12,.42],  // Pressure gauge
+  [0,.12,0,.92]        // Rangka dasar
+]
 },
 {
  name:"End Suction Fire Pump", code:"FP-04",
  model:"assets/models/2.%20End%20Suction%20Fire%20Pump.glb",
  description:"Pompa sentrifugal ringkas dengan saluran masuk air pada bagian ujung depan pompa.",
- function:"Digunakan untuk menyuplai air bertekanan pada jaringan proteksi kebakaran. Air masuk melalui sisi hisap dan keluar melalui sisi tekan.",
- classification:"Pompa utama", construction:"End Suction, single stage", driver:"Motor listrik",
+ function:"Digunakan sebagai pompa utama untuk kebutuhan kapasitas kecil hingga menengah, misalnya pada sekolah, toko, dan gudang.",
+ classification:"Pompa utama", construction:"End Suction, single stage", driver:"Motor listrik / diesel",
  components:[
-  ["Flange hisap","Sambungan masuk air menuju pompa. Berada pada ujung sisi hisap."],
-  ["Katup air vent","Melepaskan udara yang terperangkap di dalam casing pompa."],
-  ["Casing volute","Rumah pompa yang mengarahkan aliran dari impeller menuju sisi tekan."],
-  ["Pressure gauge","Alat ukur untuk membaca tekanan pada rangkaian pompa."],
-  ["Flange keluaran","Sambungan sisi tekan untuk mengalirkan air menuju jaringan pipa."],
-  ["Pelindung kopling","Menutupi kopling yang meneruskan putaran motor ke poros pompa."],
-  ["Motor listrik","Mengubah energi listrik menjadi energi putar untuk menggerakkan pompa."],
-  ["Terminal box","Tempat sambungan kabel listrik motor."],
-  ["Base plate","Dudukan yang menopang pompa dan motor."]
+ ["Flange hisap (end suction)","Menjadi sambungan masuk air ke pompa melalui bagian depan."],
+ ["Casing volute","Rumah pompa berbentuk spiral yang membantu mengubah kecepatan aliran menjadi tekanan."],
+ ["Pressure gauge","Menunjukkan tekanan pada bagian pompa."],
+ ["Katup air vent","Melepaskan udara yang terperangkap di dalam casing pompa."],
+ ["Flange keluaran","Menjadi sambungan keluarnya air dari pompa menuju jaringan pipa."],
+ ["Rumah bearing","Menampung bantalan yang menopang poros agar berputar dengan stabil."],
+ ["Pelindung kopling","Melindungi area kopling agar tidak mudah tersentuh saat berputar."],
+ ["Motor listrik","Mengubah energi listrik menjadi energi putar untuk menggerakkan pompa."],
+ ["Terminal box","Tempat sambungan kabel listrik motor."],
+ ["Base plate","Menopang dan menyatukan pompa dengan motor."],
+ ["Eye bolt","Titik pengait untuk membantu proses pengangkatan motor."]
  ],
- // Koordinat diambil dari pusat geometri bernama pada GLB End Suction.
- positions:[
-  [-.620,.420,.180],  // 1 Flens_Hisap
-  [-.290,.905,-.095], // 2 Katup_Udara_Bola
-  [-.240,.439,.235],  // 3 Rumah_Pompa_Volute
-  [-.099,.755,.135],  // 4 Gauge_Wajah_Dial
-  [-.290,.812,.150],  // 5 Flens_Tekan
-  [.280,.420,.180],   // 6 Pelindung_Kopling
-  [.690,.420,.245],   // 7 motor
-  [.720,.450,.365],   // 8 Terminal_Box_Tutup
-  [.420,.160,.235]    // 9 Base frame front edge
- ],
- zoomRadius:[.48,.34,.72,.34,.48,.52,.92,.38,.82]
+ // Koordinat diperbarui mengikuti geometri GLB End Suction terbaru.
+ // Urutan: flange hisap, casing volute, pressure gauge, katup air vent,
+ // flange keluaran, rumah bearing, pelindung kopling, motor, terminal box,
+ // base plate, dan eye bolt.
+ focus:[
+  [-.620,.420,0,.52],       // 1 Flange hisap: centroid mesh Flens_Hisap
+  [-.240,.443,.006,.58],    // 2 Casing volute: centroid Rumah_Pompa_Volute
+  [-.099,.755,.066,.34],    // 3 Pressure gauge: centroid muka dial
+  [-.290,.864,-.095,.28],   // 4 Katup air vent: centroid Katup_Udara_Badan
+  [-.290,.632,0,.40],       // 5 Flange keluaran: area leher/flange tekan
+  [.060,.420,0,.38],        // 6 Rumah bearing: centroid Rumah_Bearing
+  [.280,.420,0,.38],        // 7 Pelindung kopling: centroid Pelindung_Kopling
+  [.690,.420,0,.78],        // 8 Motor listrik: centroid badan motor
+  [.720,.450,.275,.34],     // 9 Terminal box: centroid Terminal_Box
+  [-.200,.163,0,.72],       // 10 Base plate: centroid Pelat_Pompa
+  [.620,.720,0,.30]         // 11 Eye bolt: centroid Cincin_Angkat
+ ]
 },
 {
  name:"Horizontal Split Case Fire Pump", code:"FP-01",
  model:"assets/models/3.%20Horizontal%20Split%20Case%20Fire%20Pump.glb",
- description:"Pompa sentrifugal dengan casing terbelah secara horizontal untuk memudahkan pemeriksaan bagian dalam.",
- function:"Menyuplai air bertekanan ke jaringan proteksi kebakaran.",
+ description:"Pompa sentrifugal dengan casing yang terbelah secara horizontal sehingga bagian dalamnya lebih mudah diperiksa.",
+ function:"Berfungsi sebagai pompa utama dengan kapasitas besar untuk menyuplai air bertekanan pada sistem hidran dan sprinkler.",
  classification:"Pompa utama", construction:"Horizontal Split Case", driver:"Motor listrik",
  components:[
-  ["Casing split case","Rumah pompa tempat impeller bekerja dan mengarahkan aliran air."],
-  ["Pipa sisi atas","Jalur pipa pada bagian atas pompa yang menghubungkan rangkaian perpipaan."],
-  ["Flange pipa","Sambungan baut untuk menghubungkan pipa dengan rangkaian pompa."],
-  ["Pressure gauge","Alat ukur tekanan yang dipasang pada bagian atas casing/rangkaian pompa."],
-  ["Poros dan kopling","Meneruskan putaran dari motor listrik menuju pompa."],
-  ["Motor listrik","Menghasilkan tenaga putar untuk menggerakkan pompa."],
-  ["Terminal box motor","Tempat sambungan kabel listrik pada motor."],
-  ["Base frame","Rangka dasar yang menopang pompa dan motor."]
+ ["Gate valve","Mengatur atau mengisolasi aliran air pada jalur pipa keluaran."],
+ ["Pressure gauge keluaran","Menunjukkan tekanan air pada sisi keluaran pompa."],
+ ["Pressure gauge casing","Membantu memantau tekanan pada bagian casing pompa."],
+ ["Split case casing","Rumah pompa yang terbelah horizontal agar bagian dalam dapat diperiksa."],
+ ["Flange hisap","Sambungan masuk air dari sumber menuju pompa."],
+ ["Dudukan kopling","Menopang bagian penghubung poros antara pompa dan motor."],
+ ["Motor listrik","Mengubah energi listrik menjadi putaran untuk menggerakkan impeller."],
+ ["Terminal box","Tempat sambungan kabel listrik motor."],
+ ["Eye bolt","Titik pengait untuk membantu pengangkatan motor."],
+ ["Base frame","Rangka dasar yang menopang dan menjaga keselarasan pompa dan motor."],
+ ["Flexible joint","Mengurangi perpindahan getaran dari pompa ke jaringan pipa."]
  ],
- // Titik fokus disesuaikan dengan posisi komponen pada model GLB dan gambar acuan.
- positions:[
-  [-.12,.78,.34],    // 1 casing pompa
-  [-.64,1.28,.02],   // 2 pipa sisi atas
-  [-.91,1.08,.30],   // 3 flange pipa sisi kiri
-  [-.68,1.58,0],     // 4 pressure gauge / instrumen di puncak
-  [.35,.69,.20],     // 5 poros dan kopling
-  [1.04,.61,.25],    // 6 motor listrik
-  [.98,.89,.27],     // 7 terminal box
-  [.10,.12,.35]      // 8 base frame
- ],
- zoomRadius:[.48,.40,.34,.24,.36,.78,.30,.78]
+ focus:[
+  [-.95,.96,0,.38],    // Gate valve
+  [-.78,1.52,0,.34],   // Pressure gauge keluaran
+  [.12,.96,0,.34],     // Pressure gauge casing
+  [-.58,.58,0,.62],    // Split case casing
+  [-1.08,.82,0,.42],   // Flange hisap
+  [.12,.48,0,.42],     // Dudukan kopling
+  [.96,.40,0,.82],     // Motor listrik
+  [.98,.88,.08,.38],   // Terminal box
+  [.28,1.48,0,.34],    // Eye bolt
+  [.12,.10,0,.92],     // Base frame
+  [-1.12,.66,.05,.38]  // Flexible joint
+ ]
 },
 {
  name:"Jockey Pump", code:"FP-05",
  model:"assets/models/4.%20Jockey%20Pump.glb",
- description:"Pompa kecil bertekanan yang digunakan untuk menjaga tekanan pada jaringan pipa proteksi kebakaran.",
- function:"Mengganti kehilangan tekanan kecil pada jaringan agar pompa utama tidak perlu sering menyala.",
- classification:"Pompa pemelihara tekanan", construction:"Vertical Multistage", driver:"Motor listrik",
+ description:"Pompa kecil yang digunakan untuk menjaga tekanan pada jaringan pipa proteksi kebakaran.",
+ function:"Mempertahankan tekanan jaringan dengan mengganti penurunan tekanan kecil, sehingga pompa utama tidak perlu sering menyala.",
+ classification:"Pemelihara tekanan", construction:"Vertical Multistage", driver:"Motor listrik",
  components:[
-  ["Motor listrik","Penggerak utama yang mengubah energi listrik menjadi putaran."],
-  ["Terminal box","Kotak sambungan kabel listrik motor."],
-  ["Discharge head","Kepala pompa yang menghubungkan bagian pompa dengan jalur keluaran."],
-  ["Discharge elbow","Sambungan pipa berbentuk belokan untuk mengarahkan aliran ke jalur keluaran."],
-  ["Flange keluaran","Sambungan baut untuk menghubungkan pompa ke pipa jaringan."],
-  ["Badan pompa multistage","Rumah bertingkat tempat impeller menaikkan tekanan air."],
-  ["Sambungan hisap bawah","Jalur masuk air menuju tahapan pompa."],
-  ["Base plate","Pelat dasar yang menopang dan menjaga posisi pompa."]
+ ["Motor listrik","Menghasilkan putaran untuk menggerakkan pompa."],
+ ["Terminal box","Tempat sambungan kabel listrik motor."],
+ ["Rumah pompa multistage","Berisi susunan impeller bertingkat untuk meningkatkan tekanan air."],
+ ["Pressure switch","Mendeteksi perubahan tekanan dan memberi sinyal untuk menghidupkan atau menghentikan pompa."],
+ ["Pressure gauge","Menunjukkan tekanan pada jaringan atau bagian pompa."],
+ ["Fitting kuningan","Menghubungkan alat ukur tekanan dan pressure switch ke jalur pipa."],
+ ["Gate valve","Mengisolasi aliran pada jalur keluaran saat pemeriksaan atau perawatan."],
+ ["Elbow dan flange","Mengubah arah aliran dan menghubungkan pompa dengan jaringan pipa."],
+ ["Base plate","Menopang pompa agar berdiri stabil."]
  ],
- // Titik fokus mengikuti susunan vertikal model: motor di atas, badan pompa di tengah, dudukan di bawah.
- positions:[
-  [-.005,1.335,.17],  // 1 motor
-  [.182,1.200,-.035], // 2 terminal box (decal pada GLB)
-  [-.02,1.015,.18],   // 3 discharge head
-  [-.33,.995,.15],    // 4 discharge elbow/branch
-  [-.47,.86,.15],     // 5 flange keluaran
-  [-.16,.66,.20],     // 6 badan multistage
-  [-.43,.31,.17],     // 7 sambungan hisap bawah
-  [-.12,.07,.20]      // 8 base plate
- ],
- zoomRadius:[.56,.24,.48,.34,.30,.52,.34,.62]
+ focus:[
+  [0,1.20,0,.62],       // Motor listrik
+  [-.40,.96,0,.34],     // Terminal box
+  [0,.54,0,.46],        // Rumah pompa multistage
+  [-.42,.70,.02,.30],   // Pressure switch
+  [-.43,.84,.02,.30],   // Pressure gauge
+  [-.40,.78,0,.30],     // Fitting kuningan
+  [.12,.30,0,.32],      // Gate valve
+  [-.48,.60,0,.38],     // Elbow dan flange
+  [0,.08,0,.68]         // Base plate
+ ]
 },
 {
  name:"Vertical Turbine Fire Pump", code:"FP-03",
  model:"assets/models/5.%20Vertical%20Turbine%20Fire%20Pump.glb",
  description:"Pompa dengan poros vertikal dan bagian impeller yang terendam di dalam sumber air.",
- function:"Digunakan ketika sumber air berada di bawah posisi pompa, seperti pada sumur, kolam, atau reservoir bawah tanah.",
+ function:"Digunakan sebagai pompa utama ketika sumber air berada di bawah posisi pompa, seperti pada sumur, kolam, atau reservoir bawah tanah.",
  classification:"Pompa utama", construction:"Vertical Turbine", driver:"Motor listrik / diesel",
  components:[
-  ["Motor listrik vertikal","Menghasilkan putaran pada poros vertikal yang diteruskan ke bagian pompa."],
-  ["Pressure gauge / instrumen","Menampilkan tekanan atau kondisi operasi pada sisi keluaran."],
-  ["Discharge head","Menopang motor dan mengarahkan air dari pipa kolom menuju saluran keluaran."],
-  ["Discharge elbow","Mengubah arah aliran air dari vertikal menjadi horizontal."],
-  ["Flange keluaran","Menghubungkan pompa dengan jaringan pipa."],
-  ["Column pipe","Menyalurkan air dari bagian pompa yang terendam menuju permukaan."],
-  ["Strainer / bagian hisap","Membantu mencegah benda asing masuk ke bagian pompa."],
-  ["Base / dudukan","Menopang pompa agar berdiri tegak dan stabil."]
+ ["Motor listrik vertikal","Menghasilkan putaran pada poros vertikal yang diteruskan ke bagian pompa di bawah."],
+ ["Pressure gauge","Menunjukkan tekanan air pada sisi keluaran."],
+ ["Discharge head","Menopang motor dan mengarahkan air dari pipa kolom menuju saluran keluaran."],
+ ["Discharge elbow","Mengubah arah aliran air dari vertikal menjadi horizontal."],
+ ["Flange keluaran","Menghubungkan pompa dengan jaringan pipa hidran atau sprinkler."],
+ ["Column pipe","Menyalurkan air dari bagian pompa yang terendam menuju permukaan."],
+ ["Strainer","Menyaring benda asing agar tidak masuk ke bagian impeller."],
+ ["Kaki penyangga","Menopang pompa agar berdiri tegak dan stabil."]
  ],
- positions:[
-  [0,3.78,.42],[.22,3.52,.48],[0,3.10,.48],[.48,3.25,.42],
-  [.94,3.08,.30],[0,1.90,.48],[.02,.82,.46],[.42,.14,.42]
- ],
- zoomRadius:[.92,.34,.78,.52,.46,.90,.62,.78]
+ focus:[
+  [0,3.58,0,.95],       // Motor listrik vertikal
+  [.82,2.91,0,.34],     // Pressure gauge
+  [.20,2.72,0,.78],     // Discharge head
+  [.92,2.77,0,.48],     // Discharge elbow
+  [1.10,2.78,0,.42],    // Flange keluaran
+  [0,1.62,0,.95],       // Column pipe
+  [0,.28,0,.52],        // Strainer
+  [0,.08,0,.72]         // Kaki penyangga
+ ]
 }
 ];
 
@@ -289,38 +276,37 @@ const pump = Number.isInteger(pumpIndex) && pumps[pumpIndex] ? pumps[pumpIndex] 
 const viewer = document.getElementById("pumpModel");
 const list = document.getElementById("componentList");
 let selected = -1;
-
-function showComponent(index){
- const item=pump.components[index];
- if(!item) return;
- selected=index;
- document.querySelectorAll(".component").forEach((el,i)=>el.classList.toggle("selected",i===index));
- document.getElementById("selectedInfo").innerHTML =
-  `<div class="tag">KOMPONEN ${String(index+1).padStart(2,"0")}</div>`+
-  `<div class="name">${item[0]}</div><p>${item[1]}</p>`;
-}
-
 function zoomToComponent(index){
- const p=pump.positions[index];
- if(!p || !viewer.loaded) return;
+ const target = pump.focus[index];
+ if(!target || !viewer.loaded) return;
  showComponent(index);
- const target=p.map(v=>Number(v).toFixed(4)+"m").join(" ");
- const radius=(pump.zoomRadius && pump.zoomRadius[index]) || 0.55;
+
+ const [x,y,z,radius] = target;
+ // Fokus kamera menggunakan titik model dalam meter.
+ viewer.cameraTarget = `${x}m ${y}m ${z}m`;
  try{
-  const orbit=viewer.getCameraOrbit();
-  // Pertahankan arah pandang pengguna; ubah jarak dan titik fokus saja.
-  viewer.cameraTarget=target;
-  viewer.cameraOrbit=`${orbit.theta}rad ${orbit.phi}rad ${radius}m`;
-  viewer.fieldOfView="18deg";
-  viewer.jumpCameraToGoal();
+   const orbit = viewer.getCameraOrbit();
+   const theta = Number.isFinite(orbit.theta) ? orbit.theta : 0;
+   // Radius khusus tiap komponen agar bagian kecil tidak terlalu jauh
+   // dan komponen besar tidak terpotong.
+   const safeRadius = Math.max(0.28, Math.min(1.35, radius));
+   viewer.fieldOfView = "22deg";
+   viewer.cameraOrbit = `${theta}rad 1.30rad ${safeRadius}m`;
+   viewer.jumpCameraToGoal();
  }catch(error){
-  viewer.cameraTarget=target;
-  viewer.cameraOrbit=`0deg 70deg ${radius}m`;
-  viewer.fieldOfView="18deg";
-  viewer.jumpCameraToGoal();
+   viewer.cameraOrbit = `0deg 1.30rad ${Math.max(0.35, Math.min(1.2, radius))}m`;
+   viewer.fieldOfView = "22deg";
+   viewer.jumpCameraToGoal();
  }
 }
-
+function showComponent(index){
+ const item = pump.components[index];
+ selected = index;
+ document.querySelectorAll(".component").forEach((el,i)=>el.classList.toggle("selected",i===index));
+ document.getElementById("selectedInfo").innerHTML =
+ `<div class="tag">KOMPONEN TERPILIH</div>
+  <div class="name">${item[0]}</div><p>${item[1]}</p>`;
+}
 function render(){
  document.getElementById("pumpName").textContent=pump.name;
  document.getElementById("pumpTitle").textContent=pump.name;
@@ -335,14 +321,13 @@ function render(){
  list.innerHTML="";
  pump.components.forEach((item,index)=>{
    const b=document.createElement("button");
-   b.type="button";
    b.className="component";
-   b.innerHTML=`<span class="number">${index+1}</span><span><strong>${item[0]}</strong><small>${item[1]}</small></span>`;
+   b.innerHTML=`<span><strong>${item[0]}</strong><small>${item[1]}</small></span>`;
    b.addEventListener("click",()=>zoomToComponent(index));
    list.appendChild(b);
  });
+ if(pump.components.length) showComponent(0);
 }
-
 document.getElementById("toggleRotate").addEventListener("click",e=>{
  viewer.toggleAttribute("auto-rotate");
  e.currentTarget.classList.toggle("active",viewer.hasAttribute("auto-rotate"));
@@ -352,14 +337,9 @@ document.getElementById("resetView").addEventListener("click",()=>{
  viewer.cameraOrbit="0deg 70deg auto";
  viewer.fieldOfView="auto";
  viewer.jumpCameraToGoal();
- document.querySelectorAll(".component").forEach(el=>el.classList.remove("selected"));
- selected=-1;
- document.getElementById("selectedInfo").innerHTML='<div class="tag">KOMPONEN TERPILIH</div><div class="name">Pilih nomor komponen</div><p>Nama dan fungsi komponen akan tampil di sini.</p>';
 });
 
-viewer.addEventListener("load",()=>{
- // Wait for the learner to choose a component from the numbered list.
-});
+
 if(pump){render();}
 else{
  document.getElementById("pumpName").textContent="Pompa tidak ditemukan";

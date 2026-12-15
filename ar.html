@@ -20,9 +20,26 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #07111f;
+  background: #000;
   color: white;
   font-family: Arial, sans-serif;
+}
+
+/* Video kamera MindAR harus berada di atas background halaman,
+   tetapi tetap di belakang canvas AR dan seluruh kontrol UI. */
+body > video {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  z-index: 0 !important;
+  display: block !important;
+  object-fit: cover !important;
+  max-width: none !important;
+  max-height: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  background: #000 !important;
 }
 
 #arScene {
@@ -31,11 +48,13 @@ html, body {
   width: 100% !important;
   height: 100% !important;
   z-index: 1;
+  background: transparent !important;
 }
 
 #arScene canvas {
   width: 100% !important;
   height: 100% !important;
+  background: transparent !important;
 }
 
 #topBar {
@@ -195,7 +214,7 @@ html, body {
     uiScanning: no;
     uiError: no;"
   color-space="sRGB"
-  renderer="colorManagement: true; physicallyCorrectLights: true"
+  renderer="alpha: true; antialias: true; colorManagement: true; physicallyCorrectLights: true"
   vr-mode-ui="enabled: false"
   device-orientation-permission-ui="enabled: false">
 
@@ -237,6 +256,27 @@ html, body {
 </a-scene>
 
 <script>
+// Minta kualitas kamera belakang yang lebih tinggi jika perangkat mendukungnya.
+// Browser tetap menentukan resolusi aktual sesuai kemampuan HP.
+(function improveCameraRequest() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  const originalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+  navigator.mediaDevices.getUserMedia = function (constraints = {}) {
+    const requested = { ...constraints };
+    if (requested.video) {
+      const currentVideo = requested.video === true ? {} : requested.video;
+      requested.video = {
+        ...currentVideo,
+        facingMode: currentVideo.facingMode || { ideal: "environment" },
+        width: currentVideo.width || { ideal: 1920 },
+        height: currentVideo.height || { ideal: 1080 },
+        frameRate: currentVideo.frameRate || { ideal: 30, max: 30 }
+      };
+    }
+    return originalGetUserMedia(requested);
+  };
+})();
+
 const scene = document.getElementById("arScene");
 
 const statusBox = document.getElementById("scanStatus");
