@@ -22,6 +22,11 @@ h1{font-size:clamp(23px,4vw,34px);margin:4px 0 8px;overflow-wrap:anywhere}
 model-viewer{display:block;width:100%;height:430px;background:#e9eef4;--poster-color:#e9eef4}
 .hotspot{border:0;border-radius:50%;width:30px;height:30px;background:#c62828;color:white;font-weight:800;font-size:13px;box-shadow:0 2px 9px #0008;cursor:pointer;transform:translate(-50%,-50%);padding:0}
 .hotspot[data-active="true"]{background:#0b75b7;outline:3px solid white}
+.calibration-box{display:none;margin-top:12px;padding:13px;border:1px solid #5b789e;background:#10283d;border-radius:12px}
+.calibration-box.show{display:block}.calibration-box p{font-size:13px;line-height:1.55;color:var(--muted);margin:7px 0 10px}
+.calibration-status{font-size:13px;color:var(--cyan);font-weight:700;margin-top:8px}
+.control.calibrating{background:#a52e35;border-color:#ff777d}
+@media(max-width:480px){.calibration-box .control{width:100%}}
 .viewer-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 button{font:inherit}
 .control{border:1px solid var(--line);background:#263752;color:white;padding:10px 13px;border-radius:10px;cursor:pointer}
@@ -85,6 +90,19 @@ button{font:inherit}
       <button class="control active" id="toggleLabels">Sembunyikan label</button>
       <button class="control" id="toggleRotate">Putar otomatis</button>
       <button class="control" id="resetView">Atur ulang kamera</button>
+    </div>
+    <div class="viewer-controls">
+      <button class="control" id="calibrationToggle">Atur posisi nomor</button>
+    </div>
+    <div class="calibration-box" id="calibrationBox">
+      <strong>MODE KALIBRASI PENOMORAN</strong>
+      <p>Pilih komponen dari daftar di samping, lalu ketuk tepat pada permukaan komponen di model 3D. Putar atau perbesar model terlebih dahulu bila perlu. Posisi tersimpan di browser ini.</p>
+      <div class="calibration-status" id="calibrationStatus">Pilih komponen yang ingin diatur.</div>
+      <div class="viewer-controls">
+        <button class="control" id="saveCalibration">Simpan posisi</button>
+        <button class="control" id="exportCalibration">Ekspor koordinat JSON</button>
+        <button class="control" id="resetCalibration">Hapus hasil kalibrasi</button>
+      </div>
     </div>
     <p class="hint">Geser model untuk memutar, cubit dengan dua jari untuk memperbesar atau memperkecil. Ketuk nomor pada model atau pilih komponen dari daftar.</p>
     <div class="selected-info" id="selectedInfo">
@@ -222,6 +240,38 @@ const viewer = document.getElementById("pumpModel");
 const list = document.getElementById("componentList");
 let labelsVisible = true;
 let selected = -1;
+let calibrationMode = false;
+let calibratedPositions = {};
+const calibrationKey = () => `firepump-hotspots-v1-${pumpIndex}`;
+function readCalibration(){
+ try { calibratedPositions = JSON.parse(localStorage.getItem(calibrationKey()) || "{}"); }
+ catch { calibratedPositions = {}; }
+}
+function currentPosition(index){
+ const saved = calibratedPositions[index];
+ return saved && Array.isArray(saved.position) ? saved : null;
+}
+function setCalibrationStatus(message){
+ document.getElementById("calibrationStatus").textContent=message;
+}
+function refreshHotspots(){
+ viewer.querySelectorAll(".hotspot").forEach(el=>el.remove());
+ pump.components.forEach((item,index)=>{
+   const saved=currentPosition(index);
+   const pos=saved ? saved.position : pump.positions[index];
+   const normal=saved ? saved.normal : [0,0,1];
+   const button=document.createElement("button");
+   button.className="hotspot";
+   button.slot="hotspot-"+(index+1);
+   button.dataset.position=pos.map(v=>Number(v).toFixed(4)+"m").join(" ");
+   button.dataset.normal=normal.map(v=>Number(v).toFixed(4)).join(" ");
+   button.dataset.component=index;
+   button.textContent=index+1;
+   button.addEventListener("click",()=>showComponent(index));
+   viewer.appendChild(button);
+ });
+ viewer.querySelectorAll(".hotspot").forEach((el,i)=>el.style.display=labelsVisible?"":"none");
+}
 
 function showComponent(index){
  const item = pump.components[index];
@@ -248,21 +298,11 @@ function render(){
    const b=document.createElement("button");
    b.className="component";
    b.innerHTML=`<span class="number">${index+1}</span><span><strong>${item[0]}</strong><small>${item[1]}</small></span>`;
-   b.addEventListener("click",()=>showComponent(index));
+   b.addEventListener("click",()=>{showComponent(index);if(calibrationMode)setCalibrationStatus(`Komponen ${index+1} dipilih. Sekarang ketuk permukaannya pada model 3D.`);});
    list.appendChild(b);
  });
- viewer.querySelectorAll(".hotspot").forEach(el=>el.remove());
- pump.components.forEach((item,index)=>{
-   const pos=pump.positions[index]||[0,.5,0];
-   const button=document.createElement("button");
-   button.className="hotspot";
-   button.slot="hotspot-"+(index+1);
-   button.dataset.position=pos.map(v=>v.toFixed(3)+"m").join(" ");
-   button.dataset.normal="0 0 1";
-   button.textContent=index+1;
-   button.addEventListener("click",()=>showComponent(index));
-   viewer.appendChild(button);
- });
+ readCalibration();
+ refreshHotspots();
  if(pump.components.length) showComponent(0);
 }
 document.getElementById("toggleLabels").addEventListener("click",()=>{
@@ -280,6 +320,52 @@ document.getElementById("resetView").addEventListener("click",()=>{
  viewer.cameraOrbit="0deg 70deg auto";
  viewer.fieldOfView="auto";
  viewer.jumpCameraToGoal();
+});
+
+const calibrationToggle=document.getElementById("calibrationToggle");
+calibrationToggle.addEventListener("click",()=>{
+ calibrationMode=!calibrationMode;
+ calibrationToggle.classList.toggle("calibrating",calibrationMode);
+ calibrationToggle.textContent=calibrationMode?"Keluar mode kalibrasi":"Atur posisi nomor";
+ document.getElementById("calibrationBox").classList.toggle("show",calibrationMode);
+ document.getElementById("toggleRotate").disabled=calibrationMode;
+ setCalibrationStatus(calibrationMode?`Mode aktif. Pilih komponen ${selected>=0?selected+1:""} dari daftar, lalu ketuk permukaannya.`:"Mode kalibrasi dimatikan.");
+});
+
+viewer.addEventListener("click",(event)=>{
+ if(!calibrationMode || !pump || selected<0) return;
+ if(event.composedPath().some(node=>node?.classList?.contains?.("hotspot"))) return;
+ const rect=viewer.getBoundingClientRect();
+ const hit=viewer.positionAndNormalFromPoint(event.clientX-rect.left,event.clientY-rect.top);
+ if(!hit || !hit.position || !hit.normal){
+   setCalibrationStatus("Permukaan model tidak terdeteksi. Ketuk tepat pada bagian 3D, bukan area kosong.");
+   return;
+ }
+ const pos=[hit.position.x,hit.position.y,hit.position.z];
+ const normal=[hit.normal.x,hit.normal.y,hit.normal.z];
+ calibratedPositions[selected]={position:pos,normal};
+ refreshHotspots();
+ showComponent(selected);
+ setCalibrationStatus(`Komponen ${selected+1} (${pump.components[selected][0]}) berhasil ditandai. Tekan Simpan posisi.`);
+});
+
+document.getElementById("saveCalibration").addEventListener("click",()=>{
+ try{
+  localStorage.setItem(calibrationKey(),JSON.stringify(calibratedPositions));
+  setCalibrationStatus("Posisi berhasil disimpan di browser/perangkat ini.");
+ }catch(e){setCalibrationStatus("Penyimpanan browser gagal. Gunakan Ekspor koordinat JSON.");}
+});
+document.getElementById("exportCalibration").addEventListener("click",()=>{
+ const data={pump:pump.name,pumpIndex,components:pump.components.map((item,index)=>({number:index+1,name:item[0],...(currentPosition(index)||{})})),savedAt:new Date().toISOString()};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download=`hotspot-pump-${pumpIndex+1}.json`;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+document.getElementById("resetCalibration").addEventListener("click",()=>{
+ if(!confirm("Hapus semua posisi kalibrasi untuk pompa ini?")) return;
+ calibratedPositions={};localStorage.removeItem(calibrationKey());refreshHotspots();
+ setCalibrationStatus("Kalibrasi dihapus. Nomor kembali ke posisi perkiraan awal.");
 });
 if(pump){render();}
 else{
