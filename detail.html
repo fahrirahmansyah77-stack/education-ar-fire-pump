@@ -235,16 +235,27 @@ const viewer = document.getElementById("pumpModel");
 const list = document.getElementById("componentList");
 let selected = -1;
 function zoomToComponent(index){
- showComponent(index);
  const p=pump.positions[index];
- const xyz=p;
- viewer.cameraTarget=xyz.map(v=>Number(v).toFixed(4)+"m").join(" ");
+ if(!p || !viewer.loaded) return;
+ showComponent(index);
+
+ // Arahkan titik fokus tepat ke koordinat komponen yang dipilih.
+ viewer.cameraTarget=p.map(v=>Number(v).toFixed(4)+"m").join(" ");
  try{
    const orbit=viewer.getCameraOrbit();
-   const radius=Math.max(0.48,Math.min(0.82,orbit.radius*0.30));
+   const dims=viewer.getDimensions();
+   const maxDim=Math.max(dims.x||0,dims.y||0,dims.z||0,0.1);
+   // Zoom dekat: sekitar 9% dari dimensi terbesar model, bukan 30% radius lama.
+   // Batas bawah mencegah kamera masuk terlalu jauh ke dalam geometri kecil.
+   const radius=Math.max(0.075,Math.min(0.28,maxDim*0.09));
    viewer.cameraOrbit=`${orbit.theta}rad ${orbit.phi}rad ${radius}m`;
+   viewer.fieldOfView="25deg";
    viewer.jumpCameraToGoal();
- }catch(e){ viewer.cameraOrbit="0deg 70deg 0.8m"; }
+ }catch(e){
+   viewer.cameraOrbit="0deg 70deg 0.12m";
+   viewer.fieldOfView="25deg";
+   viewer.jumpCameraToGoal();
+ }
 }
 function showComponent(index){
  const item = pump.components[index];
