@@ -36,7 +36,8 @@ model-viewer{display:block;width:100%;height:430px;background:#e9eef4;--poster-c
 #calloutLabels .callout-line{display:none!important}
 .callout-label::before,
 .callout-label::after{content:none!important;display:none!important}
-model-viewer .hotspot{display:none!important}
+/* Jangan memakai display:none pada hotspot: model-viewer tetap perlu menghitung posisi 3D-nya. */
+model-viewer .hotspot{display:block!important;opacity:0!important;pointer-events:none!important}
 
 .viewer-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 button{font:inherit}
