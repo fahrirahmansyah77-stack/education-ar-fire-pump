@@ -176,8 +176,9 @@ body > video {
   <h2 id="loadingTitle">Menyiapkan AR Fire Pump...</h2>
 
   <p id="loadingText">
-    Sistem sedang memuat scanner dan menyiapkan kamera.
-    Izinkan akses kamera jika diminta browser.
+    Siapkan gambar target yang akan dipindai. Untuk penggunaan satu smartphone,
+    gunakan target cetak; laptop atau perangkat kedua hanya diperlukan jika target
+    ingin ditampilkan pada layar. Izinkan akses kamera jika diminta browser.
   </p>
 
   <button id="retryButton" class="hidden">
@@ -199,7 +200,8 @@ body > video {
 <!-- PETUNJUK -->
 <div id="bottomPanel">
   <p id="instruction">
-    Arahkan kamera ke salah satu dari lima gambar target fire pump.
+    Arahkan kamera smartphone ke gambar target fire pump yang dicetak.
+    Target juga dapat ditampilkan pada layar laptop atau perangkat lain.
     Pastikan gambar terlihat jelas dan mendapat pencahayaan cukup.
   </p>
 </div>
@@ -401,7 +403,7 @@ async function startAR() {
     running = true;
 
     statusBox.textContent =
-      "Kamera aktif. Arahkan ke gambar target fire pump.";
+      "Kamera aktif. Arahkan ke gambar target cetak atau target pada layar lain.";
 
     loadingScreen.classList.add("hidden");
 
@@ -410,7 +412,7 @@ async function startAR() {
     console.error("AR Error:", error);
 
     setError(
-      "Kamera gagal diaktifkan. Periksa izin kamera browser, koneksi internet, dan coba kembali."
+      "Kamera gagal diaktifkan. Periksa izin kamera browser, koneksi internet, dan coba kembali. Gunakan target cetak agar cukup memakai satu smartphone."
     );
 
   } finally {
