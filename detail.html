@@ -54,6 +54,16 @@ button{font:inherit}
 .calibration-actions{display:flex;gap:8px;flex-wrap:wrap}
 .calibration-actions button{border:1px solid #80612f;background:#3b2d19;color:#ffe3b0;padding:9px 11px;border-radius:9px;cursor:pointer}
 .calibration-status{font-size:12px;color:#f7d7a0;margin-top:8px;line-height:1.5}
+
+.media-nav{margin-top:16px;background:#111d31;border:1px solid var(--line);border-radius:16px;padding:15px}
+.media-nav h2{font-size:16px;margin:0 0 6px}
+.media-nav p{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 12px}
+.media-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.media-link{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:9px 10px;
+  border-radius:10px;text-decoration:none;font-size:11px;font-weight:800;background:#263752;color:#eef4ff;border:1px solid #3a4d6d}
+.media-link.primary{background:var(--red);border-color:var(--red)}
+@media(max-width:480px){.media-links{grid-template-columns:1fr}}
+
 body.calibrating #pumpModel{cursor:crosshair;outline:3px dashed #e5a33d;outline-offset:-4px}
 .component.selected{border-color:var(--cyan);background:#1a3550}
 @media(max-width:820px){
@@ -79,7 +89,7 @@ body.calibrating #pumpModel{cursor:crosshair;outline:3px dashed #e5a33d;outline-
 <body>
 <header>AR FIRE PUMP | MEDIA PEMBELAJARAN</header>
 <main>
-<a class="back" href="ar.html">← Kembali ke Scanner</a>
+<a class="back" href="index.html">← Kembali ke Katalog Fire Pump</a>
 <h1 id="pumpName">Memuat Fire Pump...</h1>
 <p class="subtitle" id="pumpDescription">Model 3D dan penjelasan komponen fire pump.</p>
 
@@ -305,6 +315,41 @@ const calibrationKey = pump ? `arfirepump-calibration-${pump.code}` : "";
 let calibratedPoints = {};
 try { calibratedPoints = JSON.parse(localStorage.getItem(calibrationKey) || "{}"); } catch(e) { calibratedPoints = {}; }
 
+
+function setCalibrationStatus(message){
+  const status = document.getElementById("calibrationStatus");
+  if(status) status.textContent = message;
+}
+function setCalibrationMode(enabled){
+  calibrationMode = Boolean(enabled);
+  document.body.classList.toggle("calibrating", calibrationMode);
+  document.getElementById("calibrationBox").classList.toggle("active", calibrationMode);
+  document.getElementById("calibrationToggle").classList.toggle("active", calibrationMode);
+  setCalibrationStatus(calibrationMode
+    ? (selected >= 0 ? `Kalibrasi untuk ${pump.components[selected][0]}. Klik permukaan komponen pada model.` : "Pilih komponen terlebih dahulu.")
+    : "Mode kalibrasi selesai.");
+}
+function vectorToArray(value){
+  if(Array.isArray(value)) return value.slice(0,3).map(Number);
+  if(value && typeof value === "object"){
+    if("x" in value && "y" in value && "z" in value) return [Number(value.x),Number(value.y),Number(value.z)];
+    if(0 in value && 1 in value && 2 in value) return [Number(value[0]),Number(value[1]),Number(value[2])];
+  }
+  return null;
+}
+function saveCalibratedPoint(index, hit){
+  const position = vectorToArray(hit.position);
+  const normal = vectorToArray(hit.normal) || [0,1,0];
+  if(!position || position.some(value => !Number.isFinite(value))){
+    setCalibrationStatus("Koordinat tidak terbaca. Coba klik ulang pada permukaan komponen.");
+    return;
+  }
+  const fallback = pump.focus && pump.focus[index] ? pump.focus[index][3] : 0.55;
+  calibratedPoints[index] = {position, normal, radius:fallback};
+  localStorage.setItem(calibrationKey, JSON.stringify(calibratedPoints));
+  setCalibrationStatus(`Titik ${pump.components[index][0]} berhasil disimpan pada perangkat ini.`);
+  zoomToComponent(index);
+}
 function getComponentPoint(index){
   const saved = calibratedPoints[index];
   if(saved && Array.isArray(saved.position)) return saved;
@@ -341,6 +386,10 @@ function zoomToComponent(index){
   }
 }
 
+viewer.addEventListener("load", () => {
+  if(pendingComponent !== null) zoomToComponent(pendingComponent);
+});
+
 function showComponent(index){
   const item = pump.components[index];
   if(!item) return;
@@ -365,7 +414,7 @@ function render(){
  pump.components.forEach((item,index)=>{
    const b=document.createElement("button");
    b.className="component";
-   b.innerHTML=`<span><strong>${item[0]}</strong><small>${item[1]}</small></span>`;
+   b.innerHTML=`<span class="number" aria-hidden="true">${index+1}</span><span><strong>${item[0]}</strong><small>${item[1]}</small></span>`;
    b.addEventListener("click",()=>zoomToComponent(index));
    list.appendChild(b);
  });
