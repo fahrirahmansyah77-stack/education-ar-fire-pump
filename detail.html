@@ -67,8 +67,7 @@ button{font:inherit}
 <body>
 <header>AR FIRE PUMP | MEDIA PEMBELAJARAN</header>
 <main>
-<a class="back" href="index.html#katalog">← Kembali ke 5 Model Fire Pump</a>
-<a class="back" href="ar.html" style="margin-left:14px">Buka Scanner AR (opsional) →</a>
+<a class="back" href="ar.html">← Kembali ke Scanner</a>
 <h1 id="pumpName">Memuat Fire Pump...</h1>
 <p class="subtitle" id="pumpDescription">Model 3D dan penjelasan komponen fire pump.</p>
 
@@ -78,13 +77,20 @@ button{font:inherit}
       <model-viewer id="pumpModel" camera-controls touch-action="pan-y" shadow-intensity="1"
         exposure="1" camera-orbit="0deg 70deg auto" interaction-prompt="auto"
         camera-target="auto auto auto" alt="Model 3D fire pump">
+        <div slot="hotspot-hand" id="handHotspot" class="hand-hotspot"
+          data-position="0m 0m 0m" data-normal="0m 1m 0m"
+          aria-label="Penunjuk komponen terpilih">
+          <span class="target-pulse"></span>
+          <span class="hand-icon" aria-hidden="true">👇</span>
+        </div>
       </model-viewer>
     </div>
     <div class="viewer-controls">
       <button class="control" id="toggleRotate">Putar otomatis</button>
       <button class="control" id="resetView">Atur ulang kamera</button>
     </div>
-    <p class="hint">Gunakan satu perangkat untuk belajar. Putar atau perbesar model 3D, lalu klik nama komponen pada daftar. Kamera akan fokus ke bagian yang dipilih dan menampilkan penjelasannya. Scanner AR tersedia terpisah sebagai fitur tambahan.</p>
+    <p class="hint">Pilih nama komponen pada daftar. Kamera akan fokus ke bagian tersebut, lalu penunjuk tangan dan lingkaran merah akan membantu menunjukkan lokasinya pada model 3D. Geser model untuk melihat sisi lainnya.</p>
+    <div class="pointer-caption"><span class="dot"></span> Tangan menunjuk lokasi komponen terpilih</div>
     <div class="selected-info" id="selectedInfo">
       <div class="tag">KOMPONEN TERPILIH</div>
       <div class="name">Pilih nama komponen</div>
@@ -274,49 +280,61 @@ const pumps = [
 const params = new URLSearchParams(location.search);
 const pumpIndex = Number(params.get("pump"));
 const pump = Number.isInteger(pumpIndex) && pumps[pumpIndex] ? pumps[pumpIndex] : null;
-if (!pump) {
-  document.querySelector("main").innerHTML = `
-    <a class="back" href="index.html#katalog">← Kembali ke halaman utama</a>
-    <h1>Pilih Model Fire Pump</h1>
-    <p class="subtitle">Pilih salah satu dari lima model untuk melihat bentuk 3D dan mempelajari komponennya.</p>
-    <div class="component-list">
-      ${pumps.map((p,i)=>`<a class="component" href="detail.html?pump=${i}"><span><strong>${p.name}</strong><small>Lihat model 3D dan komponen →</small></span></a>`).join("")}
-    </div>`;
-  throw new Error("Pilih model fire pump dari daftar.");
-}
 const viewer = document.getElementById("pumpModel");
 const list = document.getElementById("componentList");
 let selected = -1;
-function zoomToComponent(index){
- const target = pump.focus[index];
- if(!target || !viewer.loaded) return;
- showComponent(index);
+let pendingComponent = null;
 
- const [x,y,z,radius] = target;
- // Fokus kamera menggunakan titik model dalam meter.
- viewer.cameraTarget = `${x}m ${y}m ${z}m`;
- try{
-   const orbit = viewer.getCameraOrbit();
-   const theta = Number.isFinite(orbit.theta) ? orbit.theta : 0;
-   // Radius khusus tiap komponen agar bagian kecil tidak terlalu jauh
-   // dan komponen besar tidak terpotong.
-   const safeRadius = Math.max(0.28, Math.min(1.35, radius));
-   viewer.fieldOfView = "22deg";
-   viewer.cameraOrbit = `${theta}rad 1.30rad ${safeRadius}m`;
-   viewer.jumpCameraToGoal();
- }catch(error){
-   viewer.cameraOrbit = `0deg 1.30rad ${Math.max(0.35, Math.min(1.2, radius))}m`;
-   viewer.fieldOfView = "22deg";
-   viewer.jumpCameraToGoal();
- }
+function moveHandToComponent(index){
+  const target = pump && pump.focus ? pump.focus[index] : null;
+  const hand = document.getElementById("handHotspot");
+  if(!target || !hand) return;
+
+  const [x,y,z] = target;
+  // Hotspot mengikuti titik fokus komponen dalam ruang model 3D.
+  hand.setAttribute("data-position", `${x}m ${y}m ${z}m`);
+  hand.setAttribute("data-normal", "0m 1m 0m");
+  hand.setAttribute("aria-label", `Penunjuk lokasi ${pump.components[index][0]}`);
 }
+
+function zoomToComponent(index){
+  if(!pump || !pump.components[index]) return;
+  showComponent(index);
+  pendingComponent = index;
+
+  if(!viewer.loaded) return;
+
+  const target = pump.focus[index];
+  if(!target) return;
+
+  const [x,y,z,radius] = target;
+  moveHandToComponent(index);
+
+  // Fokus kamera dan hotspot menggunakan titik koordinat komponen yang sama.
+  viewer.cameraTarget = `${x}m ${y}m ${z}m`;
+  try{
+    const orbit = viewer.getCameraOrbit();
+    const theta = Number.isFinite(orbit.theta) ? orbit.theta : 0;
+    const safeRadius = Math.max(0.28, Math.min(1.35, radius));
+    viewer.fieldOfView = "22deg";
+    viewer.cameraOrbit = `${theta}rad 1.30rad ${safeRadius}m`;
+    viewer.jumpCameraToGoal();
+  }catch(error){
+    viewer.cameraOrbit = `0deg 1.30rad ${Math.max(0.35, Math.min(1.2, radius))}m`;
+    viewer.fieldOfView = "22deg";
+    viewer.jumpCameraToGoal();
+  }
+}
+
 function showComponent(index){
- const item = pump.components[index];
- selected = index;
- document.querySelectorAll(".component").forEach((el,i)=>el.classList.toggle("selected",i===index));
- document.getElementById("selectedInfo").innerHTML =
- `<div class="tag">KOMPONEN TERPILIH</div>
-  <div class="name">${item[0]}</div><p>${item[1]}</p>`;
+  const item = pump.components[index];
+  if(!item) return;
+  selected = index;
+  document.querySelectorAll(".component").forEach((el,i)=>el.classList.toggle("selected",i===index));
+  document.getElementById("selectedInfo").innerHTML =
+  `<div class="tag">KOMPONEN TERPILIH</div>
+   <div class="name">${item[0]}</div><p>${item[1]}</p>`;
+  moveHandToComponent(index);
 }
 function render(){
  document.getElementById("pumpName").textContent=pump.name;
@@ -350,6 +368,14 @@ document.getElementById("resetView").addEventListener("click",()=>{
  viewer.jumpCameraToGoal();
 });
 
+
+viewer.addEventListener("load",()=>{
+  const index = pendingComponent !== null ? pendingComponent : selected;
+  if(pump && Number.isInteger(index) && index >= 0){
+    // Tampilkan penunjuk pada komponen pertama setelah model selesai dimuat.
+    moveHandToComponent(index);
+  }
+});
 
 if(pump){render();}
 else{
