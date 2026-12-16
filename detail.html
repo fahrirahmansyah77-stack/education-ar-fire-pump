@@ -44,13 +44,9 @@ button{font:inherit}
 .selected-info .name{font-weight:800;color:var(--cyan);margin:5px 0}
 .selected-info p{color:#d4dfed;line-height:1.6;font-size:14px;margin:5px 0 0;overflow-wrap:anywhere}
 .empty{color:var(--muted);font-size:13px}
-.hand-hotspot{position:relative;width:54px;height:64px;display:flex;align-items:center;justify-content:center;pointer-events:none;transform:translateY(-12px)}
-.hand-icon{font-size:38px;filter:drop-shadow(0 2px 3px #111);animation:pointBounce 1s infinite ease-in-out;z-index:2}
 .target-pulse{position:absolute;width:28px;height:28px;border:3px solid #ef4444;border-radius:50%;background:#ef444455;animation:pulse 1.4s infinite}
-@keyframes pointBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+50%{transform:translateY(-8px)}}
 @keyframes pulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.7);opacity:0}}
-.pointer-caption{display:flex;align-items:center;gap:8px;color:#cbd5e1;font-size:12px;margin:10px 2px}
-.pointer-caption .dot{width:9px;height:9px;background:#ef4444;border-radius:50%;display:inline-block}
 .calibration-box{display:none;background:#172b45;border:1px solid #e5a33d;border-radius:14px;padding:13px;margin-top:12px}
 .calibration-box.active{display:block}
 .calibration-box strong{display:block;color:#ffd28a;margin-bottom:6px}
@@ -93,12 +89,6 @@ body.calibrating #pumpModel{cursor:crosshair;outline:3px dashed #e5a33d;outline-
       <model-viewer id="pumpModel" camera-controls touch-action="pan-y" shadow-intensity="1"
         exposure="1" camera-orbit="0deg 70deg auto" interaction-prompt="auto"
         camera-target="auto auto auto" alt="Model 3D fire pump">
-        <div slot="hotspot-hand" id="handHotspot" class="hand-hotspot"
-          data-position="0m 0m 0m" data-normal="0m 1m 0m"
-          aria-label="Penunjuk komponen terpilih">
-          <span class="target-pulse"></span>
-          <span class="hand-icon" aria-hidden="true">👇</span>
-        </div>
       </model-viewer>
     </div>
     <div class="viewer-controls">
@@ -108,7 +98,7 @@ body.calibrating #pumpModel{cursor:crosshair;outline:3px dashed #e5a33d;outline-
     </div>
     <div class="calibration-box" id="calibrationBox">
       <strong>MODE KALIBRASI AKTIF</strong>
-      <p>1. Pilih nama komponen pada daftar. 2. Arahkan model hingga bagian yang benar terlihat. 3. Klik tepat pada permukaan komponen di model 3D. Titik hasil klik akan menjadi lokasi kamera dan penunjuk tangan.</p>
+      <p>1. Pilih nama komponen pada daftar. 2. Arahkan model hingga bagian yang benar terlihat. 3. Klik tepat pada permukaan komponen di model 3D. Titik hasil klik akan menjadi pusat zoom kamera.</p>
       <div class="calibration-actions">
         <button type="button" id="finishCalibration">Selesai kalibrasi</button>
         <button type="button" id="resetCurrentPoint">Hapus titik komponen ini</button>
@@ -116,8 +106,7 @@ body.calibrating #pumpModel{cursor:crosshair;outline:3px dashed #e5a33d;outline-
       </div>
       <div class="calibration-status" id="calibrationStatus">Pilih komponen, lalu klik permukaannya pada model.</div>
     </div>
-    <p class="hint">Pilih nama komponen pada daftar. Kamera akan fokus ke bagian tersebut, lalu penunjuk tangan dan lingkaran merah akan membantu menunjukkan lokasinya pada model 3D. Geser model untuk melihat sisi lainnya.</p>
-    <div class="pointer-caption"><span class="dot"></span> Tangan menunjuk lokasi komponen terpilih</div>
+    <p class="hint">Pilih nama komponen pada daftar. Kamera akan mendekat langsung ke titik fokus komponen pada model 3D. Geser model untuk melihat sisi lainnya.</p>
     <div class="selected-info" id="selectedInfo">
       <div class="tag">KOMPONEN TERPILIH</div>
       <div class="name">Pilih nama komponen</div>
@@ -323,49 +312,6 @@ function getComponentPoint(index){
   if(!old) return null;
   return {position:old.slice(0,3), normal:[0,1,0], radius:old[3]};
 }
-function moveHandToComponent(index){
-  const target = getComponentPoint(index);
-  const hand = document.getElementById("handHotspot");
-  if(!target || !hand) return;
-  const [x,y,z] = target.position;
-  const normal = target.normal || [0,1,0];
-  const positionText = `${x}m ${y}m ${z}m`;
-  const normalText = `${normal[0]} ${normal[1]} ${normal[2]}`;
-  hand.setAttribute("data-position", positionText);
-  hand.setAttribute("data-normal", normalText);
-  // model-viewer tidak otomatis memantau perubahan data-position/data-normal.
-  // updateHotspot memastikan posisi tangan benar-benar diperbarui di scene 3D.
-  if(typeof viewer.updateHotspot === "function"){
-    viewer.updateHotspot({name:"hotspot-hand",position:positionText,normal:normalText});
-  }
-  hand.setAttribute("aria-label", `Penunjuk lokasi ${pump.components[index][0]}`);
-}
-function setCalibrationStatus(message){
-  document.getElementById("calibrationStatus").textContent = message;
-}
-function setCalibrationMode(active){
-  calibrationMode = active;
-  document.body.classList.toggle("calibrating", active);
-  document.getElementById("calibrationBox").classList.toggle("active", active);
-  document.getElementById("calibrationToggle").classList.toggle("active", active);
-  viewer.setAttribute("interaction-prompt", active ? "none" : "auto");
-  if(active){
-    viewer.removeAttribute("auto-rotate");
-    document.getElementById("toggleRotate").classList.remove("active");
-    setCalibrationStatus(`Komponen aktif: ${pump.components[selected]?.[0] || "belum dipilih"}. Klik tepat pada permukaannya di model.`);
-  }
-}
-function saveCalibratedPoint(index, hit){
-  const pos = hit.position;
-  const normal = hit.normal || {x:0,y:1,z:0};
-  const point = {position:[pos.x,pos.y,pos.z],normal:[normal.x,normal.y,normal.z],radius:0.55};
-  calibratedPoints[index] = point;
-  localStorage.setItem(calibrationKey, JSON.stringify(calibratedPoints));
-  moveHandToComponent(index);
-  setCalibrationStatus(`Titik ${pump.components[index][0]} tersimpan: X ${pos.x.toFixed(3)}, Y ${pos.y.toFixed(3)}, Z ${pos.z.toFixed(3)}. Pilih komponen lain untuk melanjutkan.`);
-  zoomToComponent(index);
-}
-
 function zoomToComponent(index){
   if(!pump || !pump.components[index]) return;
   showComponent(index);
@@ -378,20 +324,19 @@ function zoomToComponent(index){
 
   const [x,y,z] = target.position;
   const radius = target.radius || 0.55;
-  moveHandToComponent(index);
 
   // Fokus kamera dan hotspot menggunakan titik koordinat komponen yang sama.
   viewer.cameraTarget = `${x}m ${y}m ${z}m`;
   try{
     const orbit = viewer.getCameraOrbit();
     const theta = Number.isFinite(orbit.theta) ? orbit.theta : 0;
-    const safeRadius = Math.max(0.28, Math.min(1.35, radius));
-    viewer.fieldOfView = "22deg";
+    const safeRadius = Math.max(0.16, Math.min(0.48, radius * 0.48));
+    viewer.fieldOfView = "16deg";
     viewer.cameraOrbit = `${theta}rad 1.30rad ${safeRadius}m`;
     viewer.jumpCameraToGoal();
   }catch(error){
-    viewer.cameraOrbit = `0deg 1.30rad ${Math.max(0.35, Math.min(1.2, radius))}m`;
-    viewer.fieldOfView = "22deg";
+    viewer.cameraOrbit = `0deg 1.30rad ${Math.max(0.16, Math.min(0.48, radius * 0.48))}m`;
+    viewer.fieldOfView = "16deg";
     viewer.jumpCameraToGoal();
   }
 }
@@ -404,7 +349,6 @@ function showComponent(index){
   document.getElementById("selectedInfo").innerHTML =
   `<div class="tag">KOMPONEN TERPILIH</div>
    <div class="name">${item[0]}</div><p>${item[1]}</p>`;
-  moveHandToComponent(index);
 }
 function render(){
  document.getElementById("pumpName").textContent=pump.name;
@@ -445,7 +389,6 @@ document.getElementById("resetCurrentPoint").addEventListener("click",()=>{
   if(selected < 0) return;
   delete calibratedPoints[selected];
   localStorage.setItem(calibrationKey, JSON.stringify(calibratedPoints));
-  moveHandToComponent(selected);
   setCalibrationStatus(`Titik khusus ${pump.components[selected][0]} dihapus. Titik bawaan digunakan kembali.`);
 });
 document.getElementById("exportCalibration").addEventListener("click",()=>{
@@ -463,15 +406,6 @@ viewer.addEventListener("click",event=>{
     return;
   }
   saveCalibratedPoint(selected,hit);
-});
-
-viewer.addEventListener("load",()=>{
-  const index = pendingComponent !== null ? pendingComponent : selected;
-  if(pump && Number.isInteger(index) && index >= 0){
-    // Tampilkan penunjuk pada komponen pertama setelah model selesai dimuat.
-    moveHandToComponent(index);
-    if(calibrationMode) setCalibrationStatus(`Model siap. Komponen aktif: ${pump.components[selected]?.[0] || "belum dipilih"}. Klik permukaannya untuk menyimpan titik.`);
-  }
 });
 
 if(pump){render();}
