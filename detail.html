@@ -44,6 +44,22 @@ button{font:inherit}
 .selected-info .name{font-weight:800;color:var(--cyan);margin:5px 0}
 .selected-info p{color:#d4dfed;line-height:1.6;font-size:14px;margin:5px 0 0;overflow-wrap:anywhere}
 .empty{color:var(--muted);font-size:13px}
+.hand-hotspot{position:relative;width:54px;height:64px;display:flex;align-items:center;justify-content:center;pointer-events:none;transform:translateY(-12px)}
+.hand-icon{font-size:38px;filter:drop-shadow(0 2px 3px #111);animation:pointBounce 1s infinite ease-in-out;z-index:2}
+.target-pulse{position:absolute;width:28px;height:28px;border:3px solid #ef4444;border-radius:50%;background:#ef444455;animation:pulse 1.4s infinite}
+@keyframes pointBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.pointer-caption{display:flex;align-items:center;gap:8px;color:#cbd5e1;font-size:12px;margin:10px 2px}
+.pointer-caption .dot{width:9px;height:9px;background:#ef4444;border-radius:50%;display:inline-block}
+.calibration-box{display:none;background:#172b45;border:1px solid #e5a33d;border-radius:14px;padding:13px;margin-top:12px}
+.calibration-box.active{display:block}
+.calibration-box strong{display:block;color:#ffd28a;margin-bottom:6px}
+.calibration-box p{font-size:13px;color:#d6e1ef;line-height:1.5;margin:5px 0 10px}
+.calibration-actions{display:flex;gap:8px;flex-wrap:wrap}
+.calibration-actions button{border:1px solid #80612f;background:#3b2d19;color:#ffe3b0;padding:9px 11px;border-radius:9px;cursor:pointer}
+.calibration-status{font-size:12px;color:#f7d7a0;margin-top:8px;line-height:1.5}
+body.calibrating #pumpModel{cursor:crosshair;outline:3px dashed #e5a33d;outline-offset:-4px}
+.component.selected{border-color:var(--cyan);background:#1a3550}
 @media(max-width:820px){
   main{padding:18px 14px 36px}
   .layout{grid-template-columns:minmax(0,1fr);gap:14px}
@@ -88,6 +104,17 @@ button{font:inherit}
     <div class="viewer-controls">
       <button class="control" id="toggleRotate">Putar otomatis</button>
       <button class="control" id="resetView">Atur ulang kamera</button>
+      <button class="control" id="calibrationToggle">Kalibrasi titik komponen</button>
+    </div>
+    <div class="calibration-box" id="calibrationBox">
+      <strong>MODE KALIBRASI AKTIF</strong>
+      <p>1. Pilih nama komponen pada daftar. 2. Arahkan model hingga bagian yang benar terlihat. 3. Klik tepat pada permukaan komponen di model 3D. Titik hasil klik akan menjadi lokasi kamera dan penunjuk tangan.</p>
+      <div class="calibration-actions">
+        <button type="button" id="finishCalibration">Selesai kalibrasi</button>
+        <button type="button" id="resetCurrentPoint">Hapus titik komponen ini</button>
+        <button type="button" id="exportCalibration">Unduh data titik</button>
+      </div>
+      <div class="calibration-status" id="calibrationStatus">Pilih komponen, lalu klik permukaannya pada model.</div>
     </div>
     <p class="hint">Pilih nama komponen pada daftar. Kamera akan fokus ke bagian tersebut, lalu penunjuk tangan dan lingkaran merah akan membantu menunjukkan lokasinya pada model 3D. Geser model untuk melihat sisi lainnya.</p>
     <div class="pointer-caption"><span class="dot"></span> Tangan menunjuk lokasi komponen terpilih</div>
@@ -284,17 +311,59 @@ const viewer = document.getElementById("pumpModel");
 const list = document.getElementById("componentList");
 let selected = -1;
 let pendingComponent = null;
+let calibrationMode = false;
+const calibrationKey = pump ? `arfirepump-calibration-${pump.code}` : "";
+let calibratedPoints = {};
+try { calibratedPoints = JSON.parse(localStorage.getItem(calibrationKey) || "{}"); } catch(e) { calibratedPoints = {}; }
 
+function getComponentPoint(index){
+  const saved = calibratedPoints[index];
+  if(saved && Array.isArray(saved.position)) return saved;
+  const old = pump && pump.focus ? pump.focus[index] : null;
+  if(!old) return null;
+  return {position:old.slice(0,3), normal:[0,1,0], radius:old[3]};
+}
 function moveHandToComponent(index){
-  const target = pump && pump.focus ? pump.focus[index] : null;
+  const target = getComponentPoint(index);
   const hand = document.getElementById("handHotspot");
   if(!target || !hand) return;
-
-  const [x,y,z] = target;
-  // Hotspot mengikuti titik fokus komponen dalam ruang model 3D.
-  hand.setAttribute("data-position", `${x}m ${y}m ${z}m`);
-  hand.setAttribute("data-normal", "0m 1m 0m");
+  const [x,y,z] = target.position;
+  const normal = target.normal || [0,1,0];
+  const positionText = `${x}m ${y}m ${z}m`;
+  const normalText = `${normal[0]} ${normal[1]} ${normal[2]}`;
+  hand.setAttribute("data-position", positionText);
+  hand.setAttribute("data-normal", normalText);
+  // model-viewer tidak otomatis memantau perubahan data-position/data-normal.
+  // updateHotspot memastikan posisi tangan benar-benar diperbarui di scene 3D.
+  if(typeof viewer.updateHotspot === "function"){
+    viewer.updateHotspot({name:"hotspot-hand",position:positionText,normal:normalText});
+  }
   hand.setAttribute("aria-label", `Penunjuk lokasi ${pump.components[index][0]}`);
+}
+function setCalibrationStatus(message){
+  document.getElementById("calibrationStatus").textContent = message;
+}
+function setCalibrationMode(active){
+  calibrationMode = active;
+  document.body.classList.toggle("calibrating", active);
+  document.getElementById("calibrationBox").classList.toggle("active", active);
+  document.getElementById("calibrationToggle").classList.toggle("active", active);
+  viewer.setAttribute("interaction-prompt", active ? "none" : "auto");
+  if(active){
+    viewer.removeAttribute("auto-rotate");
+    document.getElementById("toggleRotate").classList.remove("active");
+    setCalibrationStatus(`Komponen aktif: ${pump.components[selected]?.[0] || "belum dipilih"}. Klik tepat pada permukaannya di model.`);
+  }
+}
+function saveCalibratedPoint(index, hit){
+  const pos = hit.position;
+  const normal = hit.normal || {x:0,y:1,z:0};
+  const point = {position:[pos.x,pos.y,pos.z],normal:[normal.x,normal.y,normal.z],radius:0.55};
+  calibratedPoints[index] = point;
+  localStorage.setItem(calibrationKey, JSON.stringify(calibratedPoints));
+  moveHandToComponent(index);
+  setCalibrationStatus(`Titik ${pump.components[index][0]} tersimpan: X ${pos.x.toFixed(3)}, Y ${pos.y.toFixed(3)}, Z ${pos.z.toFixed(3)}. Pilih komponen lain untuk melanjutkan.`);
+  zoomToComponent(index);
 }
 
 function zoomToComponent(index){
@@ -304,10 +373,11 @@ function zoomToComponent(index){
 
   if(!viewer.loaded) return;
 
-  const target = pump.focus[index];
+  const target = getComponentPoint(index);
   if(!target) return;
 
-  const [x,y,z,radius] = target;
+  const [x,y,z] = target.position;
+  const radius = target.radius || 0.55;
   moveHandToComponent(index);
 
   // Fokus kamera dan hotspot menggunakan titik koordinat komponen yang sama.
@@ -369,11 +439,38 @@ document.getElementById("resetView").addEventListener("click",()=>{
 });
 
 
+document.getElementById("calibrationToggle").addEventListener("click",()=>setCalibrationMode(!calibrationMode));
+document.getElementById("finishCalibration").addEventListener("click",()=>setCalibrationMode(false));
+document.getElementById("resetCurrentPoint").addEventListener("click",()=>{
+  if(selected < 0) return;
+  delete calibratedPoints[selected];
+  localStorage.setItem(calibrationKey, JSON.stringify(calibratedPoints));
+  moveHandToComponent(selected);
+  setCalibrationStatus(`Titik khusus ${pump.components[selected][0]} dihapus. Titik bawaan digunakan kembali.`);
+});
+document.getElementById("exportCalibration").addEventListener("click",()=>{
+  const blob = new Blob([JSON.stringify({pump:pump.name,code:pump.code,points:calibratedPoints},null,2)],{type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href=url; a.download=`kalibrasi-${pump.code.toLowerCase()}.json`; a.click();
+  URL.revokeObjectURL(url);
+});
+viewer.addEventListener("click",event=>{
+  if(!calibrationMode || selected < 0) return;
+  const rect = viewer.getBoundingClientRect();
+  const hit = viewer.positionAndNormalFromPoint(event.clientX - rect.left,event.clientY - rect.top);
+  if(!hit || !hit.position){
+    setCalibrationStatus("Permukaan model tidak terdeteksi. Coba klik tepat pada bagian model 3D, bukan area kosong.");
+    return;
+  }
+  saveCalibratedPoint(selected,hit);
+});
+
 viewer.addEventListener("load",()=>{
   const index = pendingComponent !== null ? pendingComponent : selected;
   if(pump && Number.isInteger(index) && index >= 0){
     // Tampilkan penunjuk pada komponen pertama setelah model selesai dimuat.
     moveHandToComponent(index);
+    if(calibrationMode) setCalibrationStatus(`Model siap. Komponen aktif: ${pump.components[selected]?.[0] || "belum dipilih"}. Klik permukaannya untuk menyimpan titik.`);
   }
 });
 
