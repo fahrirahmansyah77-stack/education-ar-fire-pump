@@ -29,6 +29,10 @@ button{font:inherit}
 .tag{font-size:11px;letter-spacing:1px;color:var(--cyan);font-weight:800}
 .info-card h2{font-size:19px;margin:8px 0}
 .info-card p{color:var(--muted);line-height:1.65;margin:8px 0 0;overflow-wrap:anywhere}
+.lesson-block{background:#101b2e;border:1px solid #2b3c5c;border-radius:12px;padding:13px;margin-top:10px}
+.lesson-block h3{font-size:13px;color:var(--cyan);margin:0 0 5px}
+.lesson-block p{font-size:13px;margin:0;color:#d3deed}
+.standard-note{font-size:11px!important;color:#9fb0c8!important;margin-top:12px!important}
 .specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
 .spec{background:#101b2e;padding:10px;border-radius:10px;min-width:0}
 .spec small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
@@ -96,6 +100,15 @@ button{font:inherit}
       <div class="tag">INFORMASI POMPA</div>
       <h2 id="pumpTitle">Fire Pump</h2>
       <p id="pumpFunction"></p>
+      <div class="lesson-block">
+        <h3>Prinsip kerja secara umum</h3>
+        <p id="pumpPrinciple"></p>
+      </div>
+      <div class="lesson-block">
+        <h3>Hal penting untuk dipahami</h3>
+        <p id="learningNote"></p>
+      </div>
+      <p class="standard-note">Materi merupakan ringkasan pembelajaran dengan acuan NFPA 20 edisi 2019 dan SNI 6570:2023. Penerapan teknis harus merujuk pada dokumen standar lengkap dan rancangan sistem yang disetujui.</p>
       <div class="specs">
         <div class="spec"><small>Klasifikasi</small><strong id="classification">-</strong></div>
         <div class="spec"><small>Konstruksi</small><strong id="construction">-</strong></div>
@@ -115,8 +128,10 @@ const pumps = [
  name:"Diesel Engine Fire Pump", code:"FP-02",
  model:"assets/models/1.%20Diesel%20Engine%20Fire%20Pump.glb",
  description:"Pompa pemadam kebakaran yang digerakkan mesin diesel. Unit ini dapat tetap bekerja ketika pasokan listrik gedung mengalami gangguan.",
- function:"Berfungsi sebagai pompa cadangan atau pompa utama sesuai rancangan sistem. Mesin diesel memutar pompa untuk menyuplai air bertekanan ke jaringan proteksi kebakaran.",
- classification:"Pompa cadangan", construction:"End Suction / Split Case", driver:"Mesin diesel",
+ function:"Unit pompa kebakaran ini menggunakan mesin diesel sebagai penggerak. Perannya sebagai pompa utama atau pompa siaga/cadangan ditentukan oleh rancangan sistem, bukan semata-mata oleh penggunaan mesin diesel.",
+ principle:"Mesin diesel menghasilkan tenaga putar yang diteruskan melalui kopling ke poros pompa. Bagian pompa kemudian memberikan energi pada air sehingga air dapat dialirkan ke jaringan proteksi kebakaran.",
+ learningNote:"Diesel engine menjelaskan jenis penggerak, bukan bentuk konstruksi pompa. Pada model 3D ini, bagian pompa ditampilkan sebagai end suction; jangan menyamakan semua pompa diesel dengan satu jenis konstruksi.",
+ classification:"Unit pompa kebakaran berpenggerak diesel", construction:"End suction (sesuai model 3D)", driver:"Mesin diesel",
  components:[
  ["Exhaust / muffler","Menyalurkan gas buang mesin ke area pembuangan dan membantu meredam suara."],
  ["Radiator","Membantu menjaga suhu mesin diesel agar tidak terlalu panas saat beroperasi."],
@@ -146,8 +161,10 @@ const pumps = [
  name:"End Suction Fire Pump", code:"FP-04",
  model:"assets/models/2.%20End%20Suction%20Fire%20Pump.glb",
  description:"Pompa sentrifugal ringkas dengan saluran masuk air pada bagian ujung depan pompa.",
- function:"Digunakan sebagai pompa utama untuk kebutuhan kapasitas kecil hingga menengah, misalnya pada sekolah, toko, dan gudang.",
- classification:"Pompa utama", construction:"End Suction, single stage", driver:"Motor listrik / diesel",
+ function:"Mengalirkan air dari sisi hisap menuju sisi discharge untuk memasok jaringan proteksi kebakaran. Kapasitas dan penggunaannya harus ditentukan melalui perhitungan kebutuhan sistem.",
+ principle:"Air masuk melalui sisi hisap pada ujung casing. Impeller yang berputar memberikan energi pada air, lalu casing volute membantu mengubah sebagian energi kecepatan menjadi tekanan sebelum air keluar melalui discharge.",
+ learningNote:"Istilah end suction menjelaskan susunan sambungan hisap pada pompa. Jenis penggeraknya dapat berupa motor listrik atau mesin diesel apabila unit dan rancangan sistem memang menggunakan penggerak tersebut.",
+ classification:"Pompa sentrifugal • konstruksi end suction", construction:"End suction, single stage (model)", driver:"Motor listrik atau mesin diesel, sesuai konfigurasi",
  components:[
  ["Flange hisap (end suction)","Menjadi sambungan masuk air ke pompa melalui bagian depan."],
  ["Casing volute","Rumah pompa berbentuk spiral yang membantu mengubah kecepatan aliran menjadi tekanan."],
@@ -183,8 +200,10 @@ const pumps = [
  name:"Horizontal Split Case Fire Pump", code:"FP-01",
  model:"assets/models/3.%20Horizontal%20Split%20Case%20Fire%20Pump.glb",
  description:"Pompa sentrifugal dengan casing yang terbelah secara horizontal sehingga bagian dalamnya lebih mudah diperiksa.",
- function:"Berfungsi sebagai pompa utama dengan kapasitas besar untuk menyuplai air bertekanan pada sistem hidran dan sprinkler.",
- classification:"Pompa utama", construction:"Horizontal Split Case", driver:"Motor listrik",
+ function:"Menyuplai air ke jaringan proteksi kebakaran. Kapasitas, tekanan, dan pemilihan unit ditentukan berdasarkan kebutuhan hidraulis sistem yang dilayani.",
+ principle:"Impeller berputar di dalam casing dan memberikan energi pada air. Casing terbelah secara horizontal sehingga bagian atas casing dapat dilepas untuk akses pemeriksaan internal sesuai prosedur pemeliharaan.",
+ learningNote:"Horizontal split case adalah bentuk konstruksi casing pompa. Istilah ini tidak menunjukkan jenis penggeraknya; pompa dapat dipasangkan dengan penggerak yang sesuai rancangan dan ketentuan instalasi.",
+ classification:"Pompa sentrifugal • konstruksi split case", construction:"Horizontal split case", driver:"Motor listrik (sesuai model 3D)",
  components:[
  ["Gate valve","Mengatur atau mengisolasi aliran air pada jalur pipa keluaran."],
  ["Pressure gauge keluaran","Menunjukkan tekanan air pada sisi keluaran pompa."],
@@ -216,8 +235,10 @@ const pumps = [
  name:"Jockey Pump", code:"FP-05",
  model:"assets/models/4.%20Jockey%20Pump.glb",
  description:"Pompa kecil yang digunakan untuk menjaga tekanan pada jaringan pipa proteksi kebakaran.",
- function:"Mempertahankan tekanan jaringan dengan mengganti penurunan tekanan kecil, sehingga pompa utama tidak perlu sering menyala.",
- classification:"Pemelihara tekanan", construction:"Vertical Multistage", driver:"Motor listrik",
+ function:"Menjaga tekanan pada jaringan pipa proteksi kebakaran dengan mengompensasi penurunan tekanan kecil saat kondisi siaga. Jockey pump membantu mengurangi penyalaan pompa kebakaran utama akibat kebocoran kecil atau perubahan tekanan yang wajar.",
+ principle:"Ketika tekanan jaringan turun sampai setelan start, kontroler atau pressure switch yang sesuai akan memerintahkan jockey pump bekerja. Pompa berhenti kembali saat tekanan mencapai setelan stop. Setelan harus dikoordinasikan dengan pengaturan pompa utama.",
+ learningNote:"Jockey pump memiliki fungsi pemeliharaan tekanan. Pompa ini tidak dirancang untuk menggantikan kapasitas suplai pompa kebakaran utama ketika terjadi kebutuhan aliran pemadaman.",
+ classification:"Pompa pemelihara tekanan (jockey)", construction:"Vertical multistage (model 3D)", driver:"Motor listrik",
  components:[
  ["Motor listrik","Menghasilkan putaran untuk menggerakkan pompa."],
  ["Terminal box","Tempat sambungan kabel listrik motor."],
@@ -245,8 +266,10 @@ const pumps = [
  name:"Vertical Turbine Fire Pump", code:"FP-03",
  model:"assets/models/5.%20Vertical%20Turbine%20Fire%20Pump.glb",
  description:"Pompa dengan poros vertikal dan bagian impeller yang terendam di dalam sumber air.",
- function:"Digunakan sebagai pompa utama ketika sumber air berada di bawah posisi pompa, seperti pada sumur, kolam, atau reservoir bawah tanah.",
- classification:"Pompa utama", construction:"Vertical Turbine", driver:"Motor listrik / diesel",
+ function:"Digunakan pada instalasi ketika sumber air berada di bawah posisi unit pompa dan susunan pompa dirancang untuk mengambil air dari sumber tersebut. Kesesuaian pemasangan bergantung pada kondisi sumber air dan rancangan instalasi.",
+ principle:"Penggerak di permukaan memutar poros vertikal yang terhubung ke bowl assembly dan impeller di bawah. Air diangkat melalui susunan bowl dan column menuju discharge head, lalu dialirkan ke pipa keluaran.",
+ learningNote:"Vertical turbine menjelaskan konstruksi pompa dengan susunan vertikal dan bowl assembly. Kedalaman pemasangan, jumlah tingkat impeller, serta detail konstruksi harus mengikuti desain dan data pabrikan.",
+ classification:"Pompa sentrifugal • konstruksi vertical turbine", construction:"Vertical turbine", driver:"Motor listrik atau diesel, sesuai konfigurasi",
  components:[
  ["Motor listrik vertikal","Menghasilkan putaran pada poros vertikal yang diteruskan ke bagian pompa di bawah."],
  ["Pressure gauge","Menunjukkan tekanan air pada sisi keluaran."],
@@ -312,6 +335,8 @@ function render(){
  document.getElementById("pumpTitle").textContent=pump.name;
  document.getElementById("pumpDescription").textContent=pump.description;
  document.getElementById("pumpFunction").textContent=pump.function;
+ document.getElementById("pumpPrinciple").textContent=pump.principle;
+ document.getElementById("learningNote").textContent=pump.learningNote;
  document.getElementById("classification").textContent=pump.classification;
  document.getElementById("construction").textContent=pump.construction;
  document.getElementById("driver").textContent=pump.driver;
