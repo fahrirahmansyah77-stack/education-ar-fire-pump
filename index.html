@@ -102,15 +102,35 @@
       .scan-panel .btn{width:100%}.section{padding-top:48px}
       .section-head{align-items:flex-start;flex-direction:column}
     }
+
+    .brand-identity{display:flex;align-items:center;gap:13px;min-width:0}
+    .brand-logos{width:112px;height:54px;object-fit:contain;display:block;flex:none}
+    .brand-copy{min-width:0}
+    .brand-copy strong{display:block;font-size:14px;letter-spacing:.5px;line-height:1.2}
+    .brand-copy small{display:block;color:var(--muted);font-size:10px;line-height:1.35;margin-top:4px}
+    .team-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:25px;box-shadow:var(--shadow)}
+    .team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+    .team-member{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fbfcfd}
+    .team-member strong{display:block;font-size:13px;line-height:1.4}
+    .team-member span{display:block;color:var(--muted);font-size:12px;margin-top:6px}
+    .identity-note{color:var(--muted);font-size:12px;margin:0 0 17px}
+    footer .footer-logos{width:150px;height:68px;object-fit:contain;display:block;margin:0 auto 12px}
+    @media(max-width:760px){
+      .brand-logos{width:92px;height:46px}
+      .brand-copy strong{font-size:13px}
+      .brand-copy small{font-size:9px}
+      .team-grid{grid-template-columns:1fr}
+    }
+
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap top-inner">
-    <a class="brand" href="#beranda">
-      <span class="brand-mark">AR</span>
-      <span><strong>AR FIRE PUMP</strong><small>Media Pembelajaran Interaktif</small></span>
+    <a class="brand" href="#beranda" aria-label="AR Fire Pump - Beranda">
+      <img class="brand-logos" src="assets/images/logo-unj-prodi.png" alt="Logo Universitas Negeri Jakarta dan Program Studi Rekayasa Keselamatan Kebakaran">
+      <span class="brand-copy"><strong>AR FIRE PUMP</strong><small>Universitas Negeri Jakarta<br>Rekayasa Keselamatan Kebakaran</small></span>
     </a>
     <nav aria-label="Navigasi utama">
       <a href="#beranda">Beranda</a><a href="#materi">Media Belajar</a><a href="#katalog">5 Jenis Pompa</a><a href="video.html">Video</a><a href="quiz.html">Kuis</a><a href="#scan">Scan AR</a>
@@ -148,7 +168,7 @@
       </a>
       <a class="resource" href="video.html">
         <span class="resource-icon">▶</span><h3>Video Pembelajaran</h3>
-        <p>Pelajari fungsi dan komponen lima jenis fire pump melalui materi audiovisual dengan narasi dan subtitle.</p><span class="link">TONTON VIDEO →</span>
+        <p>Pelajari lima jenis fire pump dan komponen-komponennya melalui video pembelajaran.</p><span class="link">TONTON VIDEO →</span>
       </a>
       <a class="resource" href="quiz.html">
         <span class="resource-icon">✓</span><h3>Kuis Evaluasi</h3>
@@ -211,12 +231,33 @@
       <article class="step"><span class="step-no">2</span><h3>Pilih komponen</h3><p>Di halaman detail, pilih nama komponen untuk melihat bagian yang dimaksud.</p></article>
       <article class="step"><span class="step-no">3</span><h3>Amati dan pelajari</h3><p>Putar model 3D, amati bagian yang dipilih, lalu baca penjelasannya.</p></article>
     </div>
-    <div class="notice"><b>Catatan:</b> Untuk membuka model 3D, video, buku panduan, dan kuis cukup gunakan satu perangkat. Pemindai AR membutuhkan izin kamera serta gambar target pompa yang sesuai. Video dan kuis akan tersedia setelah halaman <code>video.html</code> dan <code>quiz.html</code> ditambahkan ke repositori.</div>
+    <div class="notice"><b>Catatan:</b> Untuk membuka model 3D, video, buku panduan, dan kuis cukup gunakan satu perangkat. Pemindai AR membutuhkan izin kamera serta gambar target pompa yang sesuai. Video dan kuis dapat dibuka melalui menu Media Belajar.</div>
   </section>
+
+  <section class="section" id="tim-pengembang">
+    <div class="section-head">
+      <div><div class="kicker">Identitas pengembang</div><h2>Tim Pengembang Media</h2>
+        <p>Media pembelajaran AR Fire Pump dikembangkan oleh mahasiswa Program Studi Rekayasa Keselamatan Kebakaran, Universitas Negeri Jakarta.</p>
+      </div>
+    </div>
+    <div class="team-panel">
+      <p class="identity-note">Kelompok 9 · Program Studi Rekayasa Keselamatan Kebakaran · Universitas Negeri Jakarta</p>
+      <div class="team-grid">
+        <article class="team-member"><strong>Fadhil Ridho Firjatulloh</strong><span>NIM: 1518621002</span></article>
+        <article class="team-member"><strong>Fahri Rachmansyah</strong><span>NIM: 1518624049</span></article>
+        <article class="team-member"><strong>Danu Wibowo</strong><span>NIM: 1518624059</span></article>
+      </div>
+    </div>
+  </section>
+
 </main>
 
-<footer><div class="wrap"><strong>AR FIRE PUMP</strong>
-  Kelompok 9 • Universitas Negeri Jakarta<br>Media Pembelajaran Berbasis Augmented Reality<br>
+<footer><div class="wrap">
+  <img class="footer-logos" src="assets/images/logo-unj-prodi.png" alt="Logo Universitas Negeri Jakarta dan Program Studi Rekayasa Keselamatan Kebakaran">
+  <strong>AR FIRE PUMP</strong>
+  Kelompok 9 • Program Studi Rekayasa Keselamatan Kebakaran<br>
+  Universitas Negeri Jakarta · Media Pembelajaran Berbasis Augmented Reality<br>
+  <a href="#tim-pengembang">Lihat Tim Pengembang</a> ·
   <a href="https://fahrirahmansyah77-stack.github.io/education-ar-fire-pump/">education-ar-fire-pump</a>
 </div></footer>
 </body>
