@@ -54,7 +54,7 @@
     .kicker{color:var(--red);font-size:10px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
     h2{font-size:clamp(25px,3.5vw,35px);line-height:1.2;letter-spacing:-.8px;margin:7px 0}
     .section-head p{max-width:660px;color:var(--muted);font-size:13px;margin:0}
-    .resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .resource-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:16px}
     .resource{display:flex;flex-direction:column;min-width:0;background:white;border:1px solid var(--line);
       border-radius:17px;padding:21px;box-shadow:var(--shadow);text-decoration:none;transition:.2s}
     .resource:hover{transform:translateY(-4px);border-color:#efb5c0}
@@ -63,6 +63,7 @@
     .resource h3{font-size:16px;margin:15px 0 5px}
     .resource p{font-size:12px;color:var(--muted);margin:0 0 16px;flex:1}
     .resource .link{font-size:11px;font-weight:900;color:var(--red)}
+    code{font-size:.92em;background:#f0f2f5;padding:2px 5px;border-radius:5px}
     .catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
     .pump{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;min-width:0;box-shadow:var(--shadow)}
     .pump-img{height:245px;background:#fff;display:flex;align-items:center;justify-content:center;padding:14px}
@@ -112,7 +113,7 @@
       <span><strong>AR FIRE PUMP</strong><small>Media Pembelajaran Interaktif</small></span>
     </a>
     <nav aria-label="Navigasi utama">
-      <a href="#beranda">Beranda</a><a href="#materi">Materi</a><a href="#katalog">5 Jenis Pompa</a><a href="#scan">Scan AR</a>
+      <a href="#beranda">Beranda</a><a href="#materi">Media Belajar</a><a href="#katalog">5 Jenis Pompa</a><a href="video.html">Video</a><a href="quiz.html">Kuis</a><a href="#scan">Scan AR</a>
     </nav>
   </div>
 </header>
@@ -122,10 +123,10 @@
     <div>
       <div class="eyebrow">Kelompok 9 • Universitas Negeri Jakarta</div>
       <h1>EDUKASI<br>AR FIRE PUMP</h1>
-      <p>Pelajari lima jenis fire pump melalui model 3D interaktif. Putar objek, pilih nama komponen, lalu amati bagian yang dituju beserta penjelasannya. Fitur pemindai Augmented Reality juga tersedia sebagai pengalaman tambahan.</p>
+      <p>Kenali lima jenis fire pump lewat model 3D interaktif, video pembelajaran, buku panduan, dan kuis evaluasi. Pilih komponen pada model untuk melihat bagian yang dituju beserta penjelasannya. Pemindai Augmented Reality tersedia sebagai pengalaman tambahan.</p>
       <div class="actions">
         <a class="btn btn-light" href="#katalog">JELAJAHI MODEL 3D</a>
-        <a class="btn btn-outline" href="#materi">BUKA MATERI</a>
+        <a class="btn btn-outline" href="video.html">TONTON VIDEO</a>
       </div>
     </div>
     <div class="hero-art" aria-hidden="true"><div><b>5</b><span>MODEL 3D FIRE PUMP<br>SELECT • EXPLORE • LEARN</span></div></div>
@@ -135,7 +136,7 @@
 <main class="wrap">
   <section class="section" id="materi">
     <div class="section-head"><div><div class="kicker">Mulai dari sini</div><h2>Materi pembelajaran</h2>
-      <p>Gunakan buku panduan sebagai petunjuk belajar. Poster A3 dapat digunakan untuk membuka website melalui QR code.</p></div></div>
+      <p>Pilih media belajar sesuai kebutuhan. Kamu bisa membaca panduan, menonton video, mencoba kuis, atau menggunakan pemindai AR.</p></div></div>
     <div class="resource-grid">
       <a class="resource" href="assets/docs/Buku_Panduan_AR_Fire_Pump_Kelompok_9.pdf" target="_blank" rel="noopener">
         <span class="resource-icon">▤</span><h3>Buku Panduan</h3>
@@ -144,6 +145,14 @@
       <a class="resource" href="assets/docs/Poster_AR_Fire_Pump_A3.pdf" target="_blank" rel="noopener">
         <span class="resource-icon">▧</span><h3>Poster AR Fire Pump</h3>
         <p>Poster Kelompok 9 ukuran A3 dengan QR code untuk membuka media pembelajaran.</p><span class="link">BUKA / UNDUH POSTER →</span>
+      </a>
+      <a class="resource" href="video.html">
+        <span class="resource-icon">▶</span><h3>Video Pembelajaran</h3>
+        <p>Pelajari fungsi dan komponen lima jenis fire pump melalui materi audiovisual dengan narasi dan subtitle.</p><span class="link">TONTON VIDEO →</span>
+      </a>
+      <a class="resource" href="quiz.html">
+        <span class="resource-icon">✓</span><h3>Kuis Evaluasi</h3>
+        <p>Uji pemahaman setelah mempelajari materi. Jawaban diperiksa otomatis dan hasil skor ditampilkan.</p><span class="link">MULAI KUIS →</span>
       </a>
       <a class="resource" href="ar.html">
         <span class="resource-icon">◎</span><h3>Pemindai AR</h3>
@@ -154,7 +163,7 @@
 
   <section class="section" id="katalog">
     <div class="section-head"><div><div class="kicker">Kenali objek</div><h2>5 Jenis Fire Pump</h2>
-      <p>Pilih salah satu pompa untuk membuka model 3D dan mempelajari bagian-bagiannya. Untuk melihat model 3D, cukup gunakan satu perangkat.</p></div></div>
+      <p>Pilih salah satu pompa untuk membuka model 3D interaktif. Putar model, pilih nama komponen, dan baca penjelasannya. Semua model dapat dibuka langsung dari satu perangkat.</p></div></div>
     <div class="catalog">
       <article class="pump">
         <div class="pump-img"><img src="assets/images/1.%20Diesel%20Engine%20Fire%20Pump.png" alt="Diesel Engine Fire Pump" loading="lazy"></div>
@@ -196,13 +205,13 @@
 
   <section class="section">
     <div class="section-head"><div><div class="kicker">Cara menggunakan</div><h2>Tiga langkah belajar model 3D</h2>
-      <p>Ikuti langkah berikut untuk mengenali bentuk dan bagian-bagian pompa.</p></div></div>
+      <p>Alur belajar dibuat sederhana agar kamu bisa memahami materi secara bertahap.</p></div></div>
     <div class="steps">
       <article class="step"><span class="step-no">1</span><h3>Pilih jenis pompa</h3><p>Pilih salah satu dari lima jenis fire pump pada katalog.</p></article>
       <article class="step"><span class="step-no">2</span><h3>Pilih komponen</h3><p>Di halaman detail, pilih nama komponen untuk melihat bagian yang dimaksud.</p></article>
       <article class="step"><span class="step-no">3</span><h3>Amati dan pelajari</h3><p>Putar model 3D, amati bagian yang dipilih, lalu baca penjelasannya.</p></article>
     </div>
-    <div class="notice"><b>Catatan:</b> Model 3D dapat dipelajari langsung dari satu perangkat. Pemindai AR membutuhkan izin kamera dan gambar target pompa yang sesuai.</div>
+    <div class="notice"><b>Catatan:</b> Untuk membuka model 3D, video, buku panduan, dan kuis cukup gunakan satu perangkat. Pemindai AR membutuhkan izin kamera serta gambar target pompa yang sesuai. Video dan kuis akan tersedia setelah halaman <code>video.html</code> dan <code>quiz.html</code> ditambahkan ke repositori.</div>
   </section>
 </main>
 
